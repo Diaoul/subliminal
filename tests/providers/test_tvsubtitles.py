@@ -122,72 +122,81 @@ def test_get_matches_no_match(episodes: dict[str, Episode]) -> None:
 
 
 @pytest.mark.integration
+@pytest.mark.asyncio
 @vcr.use_cassette
-def test_search_show_id() -> None:
-    with TVsubtitlesProvider() as provider:
-        show_id = provider.search_show_id('The Big Bang Theory')
+async def test_search_show_id() -> None:
+    async with TVsubtitlesProvider() as provider:
+        show_id = await provider.search_show_id('The Big Bang Theory')
     assert show_id == 154
 
 
 @pytest.mark.integration
+@pytest.mark.asyncio
 @vcr.use_cassette
-def test_search_show_id_incomplete() -> None:
-    with TVsubtitlesProvider() as provider:
-        show_id = provider.search_show_id('The Big Bang')
+async def test_search_show_id_incomplete() -> None:
+    async with TVsubtitlesProvider() as provider:
+        show_id = await provider.search_show_id('The Big Bang')
     assert show_id is None
 
 
 @pytest.mark.integration
+@pytest.mark.asyncio
 @vcr.use_cassette
-def test_search_show_id_ambiguous() -> None:
-    with TVsubtitlesProvider() as provider:
-        show_id = provider.search_show_id('New Girl')
+async def test_search_show_id_ambiguous() -> None:
+    async with TVsubtitlesProvider() as provider:
+        show_id = await provider.search_show_id('New Girl')
     assert show_id == 977
 
 
 @pytest.mark.integration
+@pytest.mark.asyncio
 @vcr.use_cassette
-def test_search_show_id_us() -> None:
-    with TVsubtitlesProvider() as provider:
-        show_id = provider.search_show_id('House of Cards', 2013)
+async def test_search_show_id_us() -> None:
+    async with TVsubtitlesProvider() as provider:
+        show_id = await provider.search_show_id('House of Cards', 2013)
     assert show_id == 1246
 
 
 @pytest.mark.integration
+@pytest.mark.asyncio
 @vcr.use_cassette
-def test_search_show_id_uk() -> None:
-    with TVsubtitlesProvider() as provider:
-        show_id = provider.search_show_id('Beautiful People')
+async def test_search_show_id_uk() -> None:
+    async with TVsubtitlesProvider() as provider:
+        show_id = await provider.search_show_id('Beautiful People')
     assert show_id == 657
 
 
 @pytest.mark.integration
+@pytest.mark.asyncio
 @vcr.use_cassette
-def test_search_show_id_no_year() -> None:
-    with TVsubtitlesProvider() as provider:
-        show_id = provider.search_show_id('Dallas')
+async def test_search_show_id_no_year() -> None:
+    async with TVsubtitlesProvider() as provider:
+        show_id = await provider.search_show_id('Dallas')
     assert show_id == 646
 
 
 @pytest.mark.integration
+@pytest.mark.asyncio
 @vcr.use_cassette
-def test_search_show_id_year_in_title() -> None:
-    with TVsubtitlesProvider() as provider:
-        show_id = provider.search_show_id('Dallas', 2012)
+async def test_search_show_id_year_in_title() -> None:
+    async with TVsubtitlesProvider() as provider:
+        show_id = await provider.search_show_id('Dallas', 2012)
     assert show_id == 1127
 
 
 @pytest.mark.integration
+@pytest.mark.asyncio
 @vcr.use_cassette
-def test_search_show_id_error() -> None:
-    with TVsubtitlesProvider() as provider:
-        show_id = provider.search_show_id('The Big How I Met Your Mother')
+async def test_search_show_id_error() -> None:
+    async with TVsubtitlesProvider() as provider:
+        show_id = await provider.search_show_id('The Big How I Met Your Mother')
     assert show_id is None
 
 
 @pytest.mark.integration
+@pytest.mark.asyncio
 @vcr.use_cassette
-def test_get_episode_ids() -> None:
+async def test_get_episode_ids() -> None:
     expected_episode_ids = {
         1: 34274,
         2: 34275,
@@ -214,22 +223,24 @@ def test_get_episode_ids() -> None:
         23: 38686,
         24: 38687,
     }
-    with TVsubtitlesProvider() as provider:
-        episode_ids = provider.get_episode_ids(154, 5)
+    async with TVsubtitlesProvider() as provider:
+        episode_ids = await provider.get_episode_ids(154, 5)
     assert episode_ids == expected_episode_ids
 
 
 @pytest.mark.integration
+@pytest.mark.asyncio
 @vcr.use_cassette
-def test_get_episode_ids_wrong_season() -> None:
-    with TVsubtitlesProvider() as provider:
-        episode_ids = provider.get_episode_ids(154, 55)
+async def test_get_episode_ids_wrong_season() -> None:
+    async with TVsubtitlesProvider() as provider:
+        episode_ids = await provider.get_episode_ids(154, 55)
     assert len(episode_ids) == 0
 
 
 @pytest.mark.integration
+@pytest.mark.asyncio
 @vcr.use_cassette
-def test_query(episodes: dict[str, Episode]) -> None:
+async def test_query(episodes: dict[str, Episode]) -> None:
     video = episodes['bbt_s07e05']
     expected_subtitles = {
         '268673',
@@ -243,99 +254,107 @@ def test_query(episodes: dict[str, Episode]) -> None:
         '249499',
         '261214',
     }
-    with TVsubtitlesProvider() as provider:
-        show_id = provider.search_show_id(video.series, video.year)
-        subtitles = provider.query(show_id, video.series, video.season, video.episode, video.year)
+    async with TVsubtitlesProvider() as provider:
+        show_id = await provider.search_show_id(video.series, video.year)
+        subtitles = await provider.query(show_id, video.series, video.season, video.episode, video.year)
     assert {subtitle.subtitle_id for subtitle in subtitles} == expected_subtitles
 
 
 @pytest.mark.integration
+@pytest.mark.asyncio
 @vcr.use_cassette
-def test_query_no_year(episodes: dict[str, Episode]) -> None:
+async def test_query_no_year(episodes: dict[str, Episode]) -> None:
     video = episodes['dallas_s01e03']
     expected_subtitles = {'124753', '167064'}
-    with TVsubtitlesProvider() as provider:
-        show_id = provider.search_show_id(video.series, video.year)
-        subtitles = provider.query(show_id, video.series, video.season, video.episode, video.year)
+    async with TVsubtitlesProvider() as provider:
+        show_id = await provider.search_show_id(video.series, video.year)
+        subtitles = await provider.query(show_id, video.series, video.season, video.episode, video.year)
     assert show_id == 646
     assert {subtitle.subtitle_id for subtitle in subtitles} == expected_subtitles
 
 
 @pytest.mark.integration
+@pytest.mark.asyncio
 @vcr.use_cassette
-def test_query_with_quote(episodes: dict[str, Episode]) -> None:
+async def test_query_with_quote(episodes: dict[str, Episode]) -> None:
     video = episodes['marvels_agents_of_shield_s02e06']
     expected_subtitles = {'91420', '278637', '278909', '278910', '278972', '279205', '279216', '279217', '285917'}
-    with TVsubtitlesProvider() as provider:
-        show_id = provider.search_show_id(video.series, video.year)
-        subtitles = provider.query(show_id, video.series, video.season, video.episode, video.year)
+    async with TVsubtitlesProvider() as provider:
+        show_id = await provider.search_show_id(video.series, video.year)
+        subtitles = await provider.query(show_id, video.series, video.season, video.episode, video.year)
     assert show_id == 1340
     assert {subtitle.subtitle_id for subtitle in subtitles} == expected_subtitles
 
 
 @pytest.mark.integration
+@pytest.mark.asyncio
 @vcr.use_cassette
-def test_query_wrong_series(episodes: dict[str, Episode]) -> None:
+async def test_query_wrong_series(episodes: dict[str, Episode]) -> None:
     video = episodes['bbt_s07e05']
-    with TVsubtitlesProvider() as provider:
-        subtitles = provider.query(155, video.series[:12], video.season, video.episode, video.year)
+    async with TVsubtitlesProvider() as provider:
+        subtitles = await provider.query(155, video.series[:12], video.season, video.episode, video.year)
     assert len(subtitles) == 0
 
 
 @pytest.mark.integration
+@pytest.mark.asyncio
 @vcr.use_cassette
-def test_query_wrong_episode(episodes: dict[str, Episode]) -> None:
+async def test_query_wrong_episode(episodes: dict[str, Episode]) -> None:
     video = episodes['bbt_s07e05']
-    with TVsubtitlesProvider() as provider:
+    async with TVsubtitlesProvider() as provider:
         show_id = provider.search_show_id(video.series, video.year)
-        subtitles = provider.query(show_id, video.series, video.season, 55, video.year)
+        subtitles = await provider.query(show_id, video.series, video.season, 55, video.year)
     assert len(subtitles) == 0
 
 
 @pytest.mark.integration
+@pytest.mark.asyncio
 @vcr.use_cassette
-def test_list_subtitles(episodes: dict[str, Episode]) -> None:
+async def test_list_subtitles(episodes: dict[str, Episode]) -> None:
     video = episodes['bbt_s07e05']
     languages = {Language('eng'), Language('fra')}
     expected_subtitles = {'249592', '249499', '32596', '249518'}
-    with TVsubtitlesProvider() as provider:
-        subtitles = provider.list_subtitles(video, languages)
+    async with TVsubtitlesProvider() as provider:
+        subtitles = await provider.list_subtitles(video, languages)
     assert {subtitle.subtitle_id for subtitle in subtitles} == expected_subtitles
     assert {subtitle.language for subtitle in subtitles} == languages
     assert subtitles[0].release == 'The Big Bang Theory 7x05 (HDTV.LOL)'
 
 
 @pytest.mark.integration
+@pytest.mark.asyncio
 @vcr.use_cassette
-def test_list_subtitles_episode_alternative_series(episodes: dict[str, Episode]) -> None:
+async def test_list_subtitles_episode_alternative_series(episodes: dict[str, Episode]) -> None:
     video = episodes['turn_s03e01']
     languages = {Language('fra')}
     expected_subtitles = {'307588'}
-    with TVsubtitlesProvider() as provider:
-        subtitles = provider.list_subtitles(video, languages)
+    async with TVsubtitlesProvider() as provider:
+        subtitles = await provider.list_subtitles(video, languages)
     assert {subtitle.subtitle_id for subtitle in subtitles} == expected_subtitles
     assert {subtitle.language for subtitle in subtitles} == languages
 
 
 @pytest.mark.integration
+@pytest.mark.asyncio
 @vcr.use_cassette
-def test_download_subtitle(episodes: dict[str, Episode]) -> None:
+async def test_download_subtitle(episodes: dict[str, Episode]) -> None:
     video = episodes['bbt_s07e05']
     languages = {Language('eng'), Language('fra')}
-    with TVsubtitlesProvider() as provider:
-        subtitles = provider.list_subtitles(video, languages)
-        provider.download_subtitle(subtitles[0])
+    async with TVsubtitlesProvider() as provider:
+        subtitles = await provider.list_subtitles(video, languages)
+        await provider.download_subtitle(subtitles[0])
     assert subtitles[0].content is not None
     assert subtitles[0].is_valid() is True
 
 
 @pytest.mark.integration
+@pytest.mark.asyncio
 @vcr.use_cassette
-def test_download_subtitle_with_quote(episodes: dict[str, Episode]) -> None:
+async def test_download_subtitle_with_quote(episodes: dict[str, Episode]) -> None:
     video = episodes['marvels_agents_of_shield_s02e06']
     languages = {Language('eng'), Language('fra')}
-    with TVsubtitlesProvider() as provider:
-        subtitles = provider.list_subtitles(video, languages)
-        provider.download_subtitle(subtitles[0])
+    async with TVsubtitlesProvider() as provider:
+        subtitles = await provider.list_subtitles(video, languages)
+        await provider.download_subtitle(subtitles[0])
     assert subtitles[0].content is not None
     assert subtitles[0].is_valid() is True

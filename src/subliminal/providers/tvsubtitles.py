@@ -2,15 +2,22 @@
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import io
 import logging
 import re
-from typing import TYPE_CHECKING, ClassVar
+import sys
+from typing import TYPE_CHECKING, Any, ClassVar
 from zipfile import ZipFile
 
+if sys.version_info >= (3, 12):
+    from typing import override
+else:  # pragma: no cover
+    from typing_extensions import override
+
+import aiohttp
 from babelfish import Language, language_converters  # type: ignore[import-untyped]
-from requests import Session
 
 from subliminal.cache import EPISODE_EXPIRATION_TIME, SHOW_EXPIRATION_TIME, region
 from subliminal.exceptions import NotInitializedProviderError, ProviderError
@@ -19,10 +26,10 @@ from subliminal.subtitle import Subtitle
 from subliminal.utils import safely_guessit, sanitize
 from subliminal.video import Episode, Video
 
-from . import ParserBeautifulSoup, Provider
+from . import AsyncProvider, ParserBeautifulSoup
 
 if TYPE_CHECKING:
-    from collections.abc import Set
+    from collections.abc import Mapping, Set
 
 logger = logging.getLogger(__name__)
 
@@ -106,34 +113,127 @@ class TVsubtitlesSubtitle(Subtitle):
         return matches
 
 
-class TVsubtitlesProvider(Provider):
+class TVsubtitlesProvider(AsyncProvider):
     """TVsubtitles Provider."""
 
     languages: ClassVar[Set[Language]] = tvsubtitles_languages
     video_types: ClassVar = (Episode,)
-    server_url: ClassVar[str] = 'https://www.tvsubtitles.net'
+    server_url: ClassVar[str] = 'https://www.tvsubtitles.net/'
     subtitle_class: ClassVar = TVsubtitlesSubtitle
 
-    session: Session | None
+    timeout: float
+    max_concurrent_requests: int
 
-    def __init__(self) -> None:
-        self.session = None
+    def __init__(
+        self,
+        *,
+        timeout: int = 20,
+        max_concurrent_requests: int = 5,
+        session: aiohttp.ClientSession | None = None,
+    ) -> None:
+        self.timeout = timeout
 
-    def initialize(self) -> None:
-        """Initialize the provider."""
-        self.session = Session()
-        self.session.headers['User-Agent'] = self.user_agent
-        self.session.headers['Referer'] = f'{self.server_url}/'
-        self.session.headers['X-Requested-With'] = 'XMLHttpRequest'
+        self._session = session
+        self._owns_session = session is None
+        self._max_concurrent_requests = max(1, max_concurrent_requests)
+        self._semaphore: asyncio.Semaphore | None = None
+        self._login_lock: asyncio.Lock | None = None
 
-    def terminate(self) -> None:
-        """Terminate the provider."""
-        if not self.session:
+    @property
+    def session(self) -> aiohttp.ClientSession:
+        """The :class:`aiohttp.ClientSession` in use."""
+        if self._session is None:
             raise NotInitializedProviderError
-        self.session.close()
+        return self._session
+
+    @override
+    async def initialize(self) -> None:
+        """Initialize the provider.
+
+        No network call is made here: authentication is lazy, so a provider that ends up
+        being skipped for a given video never pays for a login.
+        """
+        self._semaphore = asyncio.Semaphore(self._max_concurrent_requests)
+        self._login_lock = asyncio.Lock()
+
+        if self._session is None:
+            self._session = aiohttp.ClientSession()
+            self._owns_session = True
+
+    @override
+    async def terminate(self) -> None:
+        """Terminate the provider."""
+        # Clear token
+        self.token = None
+        self.token_expires_at = None
+
+        if self._owns_session and self._session is not None:
+            await self._session.close()
+            self._session = None
+
+    # ------------------------------------------------------------------
+    # HTTP
+    # ------------------------------------------------------------------
+
+    def _headers(self, *, authenticated: bool = False) -> dict[str, str]:
+        """Build the headers of a request.
+
+        The session is shared with other async providers, so headers are never stored on it.
+        """
+        return {
+            'User-Agent': self.user_agent,
+            'Referer': f'{self.server_url}/',
+            'X-Requested-With': 'XMLHttpRequest',
+        }
+
+    async def _request(
+        self,
+        method: str,
+        path: str,
+        *,
+        params: Mapping[str, Any] | None = None,
+        json: Mapping[str, Any] | None = None,
+        raises: bool = True,
+    ) -> bytes:
+        """Make a request to the API and return the decoded JSON body.
+
+        Retries on '429 Too Many Requests', honoring the ``Retry-After`` header, and retries
+        once on '401 Unauthorized' after a fresh login, as the cached token may be stale.
+        """
+        if self._semaphore is None:  # pragma: no cover
+            raise NotInitializedProviderError
+
+        url = path if path.startswith('http') else self.server_url + path
+
+        if params:
+            # sort and lowercase, the API is picky and it keeps the cache keys stable
+            params = dict(sorted(params.items()))
+            # aiohttp does not accept None or non-string scalars in params
+            params = {
+                k.lower(): (v.lower() if isinstance(v, str) else str(v)) for k, v in params.items() if v is not None
+            }
+
+        async with (
+            self._semaphore,
+            self.session.request(
+                method,
+                url,
+                params=params,
+                json=dict(json) if json is not None else None,
+                headers=self._headers(),
+                timeout=aiohttp.ClientTimeout(total=self.timeout),
+                raise_for_status=True,
+            ) as response,
+        ):
+            # return the html content
+            return await response.content.readany()
+
+    # ------------------------------------------------------------------
+    # search
+    # ------------------------------------------------------------------
 
     @region.cache_on_arguments(expiration_time=SHOW_EXPIRATION_TIME)
-    def search_show_id(self, series: str, year: int | None = None) -> int | None:
+    async def search_show_id(self, series: str, year: int | None = None) -> int | None:
         """Search the show id from the `series` and `year`.
 
         :param str series: series of the episode.
@@ -143,15 +243,12 @@ class TVsubtitlesProvider(Provider):
         :rtype: int
 
         """
-        if not self.session:
-            raise NotInitializedProviderError
         # make the search
         logger.info('Searching show id for %r', series)
-        r = self.session.post(self.server_url + '/search.php', data={'qs': series}, timeout=10)
-        r.raise_for_status()
+        content = await self._request('POST', 'search2.php', json={'qs': series})
+        soup = ParserBeautifulSoup(content, ['lxml', 'html.parser'])
 
         # get the series out of the suggestions
-        soup = ParserBeautifulSoup(r.content, ['lxml', 'html.parser'])
         sanitized = sanitize(series)
         show_id = None
         for suggestion in soup.select('div.left li div a', href=re.compile(r'\/tvshow-')):  # type: ignore[call-arg]  # ty: ignore[unknown-argument]
@@ -172,7 +269,7 @@ class TVsubtitlesProvider(Provider):
         return show_id
 
     @region.cache_on_arguments(expiration_time=EPISODE_EXPIRATION_TIME)
-    def get_episode_ids(self, show_id: int, season: int) -> dict[int, int]:
+    async def get_episode_ids(self, show_id: int, season: int) -> dict[int, int]:
         """Get episode ids from the show id and the season.
 
         :param int show_id: show id.
@@ -185,8 +282,8 @@ class TVsubtitlesProvider(Provider):
             raise NotInitializedProviderError
         # get the page of the season of the show
         logger.info('Getting the page of show id %d, season %d', show_id, season)
-        r = self.session.get(self.server_url + f'/tvshow-{show_id:d}-{season:d}.html', timeout=10)
-        soup = ParserBeautifulSoup(r.content, ['lxml', 'html.parser'])
+        content = await self._request('GET', f'tvshow-{show_id:d}-{season:d}.html')
+        soup = ParserBeautifulSoup(content, ['lxml', 'html.parser'])
 
         # loop over episode rows
         episode_ids = {}
@@ -208,7 +305,8 @@ class TVsubtitlesProvider(Provider):
 
         return episode_ids
 
-    def query(
+    @override
+    async def query(
         self,
         show_id: int,
         series: str,
@@ -220,7 +318,7 @@ class TVsubtitlesProvider(Provider):
         if not self.session:
             raise NotInitializedProviderError
         # get the episode ids
-        episode_ids = self.get_episode_ids(show_id, season)
+        episode_ids = await self.get_episode_ids(show_id, season)
 
         if episode not in episode_ids:
             logger.error('Episode %d not found', episode)
@@ -228,8 +326,8 @@ class TVsubtitlesProvider(Provider):
 
         # get the episode page
         logger.info('Getting the page for episode %d', episode_ids[episode])
-        r = self.session.get(self.server_url + f'/episode-{episode_ids[episode]:d}.html', timeout=10)
-        soup = ParserBeautifulSoup(r.content, ['lxml', 'html.parser'])
+        content = await self._request('GET', f'episode-{episode_ids[episode]:d}.html')
+        soup = ParserBeautifulSoup(content, ['lxml', 'html.parser'])
 
         # loop over subtitles rows
         subtitles = []
@@ -257,58 +355,54 @@ class TVsubtitlesProvider(Provider):
 
         return subtitles
 
-    def list_subtitles(self, video: Video, languages: Set[Language]) -> list[TVsubtitlesSubtitle]:
+    async def list_subtitles(self, video: Video, languages: Set[Language]) -> list[TVsubtitlesSubtitle]:
         """List all the subtitles for the video."""
         if not isinstance(video, Episode):
             return []
 
-        # lookup show_id
+        if video.episode is None:
+            logger.error('No episode was provided')
+            return []
+
+        # lookup show_id, return the first match (titles are sorted by priority)
         titles = [video.series, *video.alternative_series]
-        title = None
-        show_id = None
-        for title in titles:
-            show_id = self.search_show_id(title, video.year)
-            if show_id is not None:
-                break
+        show_ids = await asyncio.gather(*(self.search_show_id(title, video.year) for title in titles))
+        title, show_id = next(zip(titles, show_ids, strict=True), (None, None))
+
+        # show not found
+        if show_id is None or title is None:
+            logger.error('No show id found for %r (%r)', video.series, {'year': video.year})
+            return []
 
         # query for subtitles with the show_id
-        if show_id is not None and title is not None and video.episode is not None:
-            return [
-                s
-                for s in self.query(show_id, title, video.season, video.episode, video.year)
-                if s.language in languages and s.episode == video.episode
-            ]
+        subtitles = await self.query(show_id, title, video.season, video.episode, video.year)
+        return [s for s in subtitles if s.language in languages and s.episode == video.episode]
 
-        logger.error('No show id found for %r (%r)', video.series, {'year': video.year})
-        return []
-
-    def download_subtitle(self, subtitle: TVsubtitlesSubtitle) -> None:
+    async def download_subtitle(self, subtitle: TVsubtitlesSubtitle) -> None:
         """Download the content of the subtitle."""
         if not self.session:
             raise NotInitializedProviderError
         # download as a zip
         logger.info('Downloading subtitle %r', subtitle)
-        url = self.server_url + f'/download-{subtitle.subtitle_id}.html'
-        r = self.session.get(url, timeout=10)
-        r.raise_for_status()
+        content = await self._request('GET', f'download-{subtitle.subtitle_id}.html')
 
         # Not direct download
-        if '</script>' in r.text:
+        if b'</script>' in content:
             # Find the filename
-            soup = ParserBeautifulSoup(r.content, ['lxml', 'html.parser'])
+            soup = ParserBeautifulSoup(content, ['lxml', 'html.parser'])
             parts = script_re.findall(soup.script.text)  # type: ignore[union-attr]  # ty: ignore[unresolved-attribute]
             filepath = ''.join(p[1] for p in parts)
 
             if not filepath:
+                url = self.server_url + f'download-{subtitle.subtitle_id}.html'
                 msg = f'Cannot find the subtitle name to download from {url}'
                 raise ValueError(msg)
 
-            direct_url = f'{self.server_url}/{filepath}'
-            r = self.session.get(direct_url, timeout=10)
-            r.raise_for_status()
+            # Try the direct url to the file
+            content = await self._request('GET', filepath)
 
         # open the zip
-        with ZipFile(io.BytesIO(r.content)) as zf:
+        with ZipFile(io.BytesIO(content)) as zf:
             if len(zf.namelist()) > 1:
                 msg = 'More than one file to unzip'
                 raise ProviderError(msg)

@@ -302,7 +302,7 @@ async def test_query_wrong_series(episodes: dict[str, Episode]) -> None:
 async def test_query_wrong_episode(episodes: dict[str, Episode]) -> None:
     video = episodes['bbt_s07e05']
     async with TVsubtitlesProvider() as provider:
-        show_id = provider.search_show_id(video.series, video.year)
+        show_id = await provider.search_show_id(video.series, video.year)
         subtitles = await provider.query(show_id, video.series, video.season, 55, video.year)
     assert len(subtitles) == 0
 

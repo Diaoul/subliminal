@@ -19,6 +19,7 @@ else:  # pragma: no cover
 import aiohttp
 from babelfish import Language, language_converters  # type: ignore[import-untyped]
 
+from subliminal import __short_version__
 from subliminal.cache import EPISODE_EXPIRATION_TIME, SHOW_EXPIRATION_TIME, region
 from subliminal.exceptions import NotInitializedProviderError, ProviderError
 from subliminal.matches import guess_matches
@@ -121,6 +122,8 @@ class TVsubtitlesProvider(AsyncProvider):
     server_url: ClassVar[str] = 'https://www.tvsubtitles.net/'
     subtitle_class: ClassVar = TVsubtitlesSubtitle
 
+    # Any user agent containing 'Subliminal' was blocked
+    user_agent = f'Lanimilbus/{__short_version__}'
     timeout: float
     max_concurrent_requests: int
 
@@ -175,15 +178,14 @@ class TVsubtitlesProvider(AsyncProvider):
     # HTTP
     # ------------------------------------------------------------------
 
-    def _headers(self, *, authenticated: bool = False) -> dict[str, str]:
+    def _headers(self) -> dict[str, str]:
         """Build the headers of a request.
 
         The session is shared with other async providers, so headers are never stored on it.
         """
         return {
             'User-Agent': self.user_agent,
-            'Referer': f'{self.server_url}/',
-            'X-Requested-With': 'XMLHttpRequest',
+            'Origin': self.server_url,
         }
 
     async def _request(
@@ -192,8 +194,7 @@ class TVsubtitlesProvider(AsyncProvider):
         path: str,
         *,
         params: Mapping[str, Any] | None = None,
-        json: Mapping[str, Any] | None = None,
-        raises: bool = True,
+        data: Mapping[str, Any] | None = None,
     ) -> bytes:
         """Make a request to the API and return the decoded JSON body.
 
@@ -219,14 +220,14 @@ class TVsubtitlesProvider(AsyncProvider):
                 method,
                 url,
                 params=params,
-                json=dict(json) if json is not None else None,
+                data=dict(data) if data is not None else None,
                 headers=self._headers(),
                 timeout=aiohttp.ClientTimeout(total=self.timeout),
                 raise_for_status=True,
             ) as response,
         ):
-            # return the html content
-            return await response.content.readany()
+            # return the html content as bytes
+            return await response.read()
 
     # ------------------------------------------------------------------
     # search
@@ -245,7 +246,7 @@ class TVsubtitlesProvider(AsyncProvider):
         """
         # make the search
         logger.info('Searching show id for %r', series)
-        content = await self._request('POST', 'search2.php', json={'qs': series})
+        content = await self._request('POST', 'search2.php', data={'qs': series})
         soup = ParserBeautifulSoup(content, ['lxml', 'html.parser'])
 
         # get the series out of the suggestions
@@ -367,7 +368,10 @@ class TVsubtitlesProvider(AsyncProvider):
         # lookup show_id, return the first match (titles are sorted by priority)
         titles = [video.series, *video.alternative_series]
         show_ids = await asyncio.gather(*(self.search_show_id(title, video.year) for title in titles))
-        title, show_id = next(zip(titles, show_ids, strict=True), (None, None))
+        title, show_id = next(
+            ((t, s) for t, s in zip(titles, show_ids, strict=True) if t is not None and s is not None),
+            (None, None),
+        )
 
         # show not found
         if show_id is None or title is None:

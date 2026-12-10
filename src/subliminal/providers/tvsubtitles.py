@@ -113,6 +113,11 @@ class TVsubtitlesProvider(Provider):
     video_types: ClassVar = (Episode,)
     server_url: ClassVar[str] = 'https://www.tvsubtitles.net'
     subtitle_class: ClassVar = TVsubtitlesSubtitle
+    # TVsubtitles rejects requests carrying the default Subliminal user agent with 403.
+    user_agent: ClassVar[str] = (
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
+        '(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+    )
 
     session: Session | None
 
@@ -147,7 +152,7 @@ class TVsubtitlesProvider(Provider):
             raise NotInitializedProviderError
         # make the search
         logger.info('Searching show id for %r', series)
-        r = self.session.post(self.server_url + '/search.php', data={'qs': series}, timeout=10)
+        r = self.session.post(self.server_url + '/search2.php', data={'qs': series}, timeout=10)
         r.raise_for_status()
 
         # get the series out of the suggestions

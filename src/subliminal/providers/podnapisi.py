@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, ClassVar
 from zipfile import ZipFile
 
 from babelfish import Language  # type: ignore[import-untyped]
+from bs4 import Tag  # type: ignore[import-untyped]
 from requests import Session
 
 from subliminal.exceptions import NotInitializedProviderError, ProviderError
@@ -21,8 +22,6 @@ from . import ParserBeautifulSoup, Provider
 
 if TYPE_CHECKING:
     from collections.abc import Sequence, Set
-
-    from bs4 import Tag
 
 
 logger = logging.getLogger(__name__)
@@ -163,12 +162,14 @@ class PodnapisiProvider(Provider):
             return []
 
         is_episode = season is not None and episode is not None
-        params: dict[str, object] = {
+        params: dict[str, str | int] = {
             'isci': keyword,
             'j': language_id,
             'z': 2 if is_episode else 1,
         }
         if is_episode:
+            assert season is not None  # noqa: S101
+            assert episode is not None  # noqa: S101
             params['se'] = season
             params['ep'] = episode
         if year:
@@ -186,13 +187,14 @@ class PodnapisiProvider(Provider):
             soup = ParserBeautifulSoup(r.content, ['lxml', 'html.parser'])
 
             if last_page is None:
-                pages = [
-                    int(m.group('page'))
-                    for a in soup.select('#okvir_naprej_nazaj_podnapisi a[href]')
-                    for m in [PAGE_RE.search(a['href'])]
-                    if m
-                ]
-                last_page = max(pages, default=1)
+                page_numbers = []
+                for a in soup.select('#okvir_naprej_nazaj_podnapisi a[href]'):
+                    href = a.get('href') if isinstance(a, Tag) else None
+                    if isinstance(href, str):
+                        pager_match = PAGE_RE.search(href)
+                        if pager_match is not None:
+                            page_numbers.append(int(pager_match.group('page')))
+                last_page = max(page_numbers, default=1)
 
             rows = soup.select(ROW_SELECTOR)
             if not rows:
@@ -222,7 +224,12 @@ class PodnapisiProvider(Provider):
         link = row.find('a', href=INFO_LINK_RE)
         if link is None:
             return None
-        pid_match = INFO_LINK_RE.search(link['href'])
+        if not isinstance(link, Tag):
+            return None
+        href = link.get('href')
+        if not isinstance(href, str):
+            return None
+        pid_match = INFO_LINK_RE.search(href)
         if pid_match is None:
             return None
         pid = pid_match.group('pid')
@@ -235,18 +242,19 @@ class PodnapisiProvider(Provider):
         year = int(match.group('year'))
 
         flag = row.select_one('img.podnapisi_jezik_slikca')
-        flag_stem = flag['src'].rsplit('/', 1)[-1].rsplit('.', 1)[0] if flag and flag.get('src') else ''
+        flag_src = flag.get('src') if flag is not None else None
+        flag_stem = flag_src.rsplit('/', 1)[-1].rsplit('.', 1)[0] if isinstance(flag_src, str) else ''
         language = FLAG_LANGUAGES.get(flag_stem)
         if language is None:
             logger.debug('Unknown subtitle language flag %r', flag_stem)
             return None
 
-        releases, detail_season, detail_episode, download_url = self._fetch_detail(link['href'])
+        releases, detail_season, detail_episode, download_url = self._fetch_detail(href)
 
         return self.subtitle_class(
             language=language,
             subtitle_id=pid,
-            page_link=link['href'],
+            page_link=href,
             releases=releases,
             title=title,
             season=detail_season if detail_season is not None else season,
@@ -270,8 +278,9 @@ class PodnapisiProvider(Provider):
 
         releases: list[str] = []
         meta = soup.find('meta', attrs={'name': 'Description'})
-        if meta is not None and meta.get('content'):
-            for part in meta['content'].split(' || '):
+        meta_content = meta.get('content') if isinstance(meta, Tag) else None
+        if isinstance(meta_content, str):
+            for part in meta_content.split(' || '):
                 if part.startswith('Release: '):
                     release = part[len('Release: ') :].strip()
                     if release and release != 'No data':
@@ -284,7 +293,8 @@ class PodnapisiProvider(Provider):
             episode = int(title_match.group('episode'))
 
         download_link = soup.find('a', href=re.compile(r'/prenesi-podnapis/prenos/'))
-        download_url = download_link['href'] if download_link is not None else None
+        download_href = download_link.get('href') if isinstance(download_link, Tag) else None
+        download_url = download_href if isinstance(download_href, str) else None
 
         return releases, season, episode, download_url
 

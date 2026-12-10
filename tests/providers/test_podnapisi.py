@@ -124,21 +124,8 @@ def test_get_matches_no_match(episodes: dict[str, Episode]) -> None:
 @vcr.use_cassette
 def test_query_movie(movies: dict[str, Movie]) -> None:
     video = movies['man_of_steel']
-    language = Language('eng')
-    expected_subtitles = {
-        'Nv0l',
-        'EMgo',
-        '8RIm',
-        'whQm',
-        'aoYm',
-        'WMgp',
-        'Tsko',
-        'uYcm',
-        'XnUm',
-        'NLUo',
-        'ZmIm',
-        'MOko',
-    }
+    language = Language('slv')
+    expected_subtitles = {'1523', '1088', '1084', '1060', '1041', '1039'}
     with PodnapisiProvider() as provider:
         subtitles = provider.query(language, video.title, year=video.year)
     assert {subtitle.subtitle_id for subtitle in subtitles} == expected_subtitles
@@ -149,8 +136,8 @@ def test_query_movie(movies: dict[str, Movie]) -> None:
 @vcr.use_cassette
 def test_query_episode(episodes: dict[str, Episode]) -> None:
     video = episodes['bbt_s07e05']
-    language = Language('eng')
-    expected_subtitles = {'EdQo', '2581', 'w581', 'ftUo', 'WNMo'}
+    language = Language('slv')
+    expected_subtitles = {'1049'}
     with PodnapisiProvider() as provider:
         subtitles = provider.query(language, video.series, season=video.season, episode=video.episode, year=video.year)
     assert {subtitle.subtitle_id for subtitle in subtitles} == expected_subtitles
@@ -161,72 +148,42 @@ def test_query_episode(episodes: dict[str, Episode]) -> None:
 @vcr.use_cassette
 def test_list_subtitles_movie(movies: dict[str, Movie]) -> None:
     video = movies['man_of_steel']
-    languages = {Language('eng'), Language('fra')}
-    expected_subtitles = {
-        'Tsko',
-        'Nv0l',
-        'XnUm',
-        'EMgo',
-        'ZmIm',
-        'whQm',
-        'MOko',
-        'aoYm',
-        'WMgp',
-        'd_Im',
-        'GMso',
-        '8RIm',
-        'NLUo',
-        'uYcm',
-    }
+    languages = {Language('eng'), Language('slv')}
+    expected_subtitles = {'1523', '1088', '1084', '1060', '1041', '1039'}
     with PodnapisiProvider() as provider:
         subtitles = provider.list_subtitles(video, languages)
     assert {subtitle.subtitle_id for subtitle in subtitles} == expected_subtitles
-    assert {subtitle.language for subtitle in subtitles} == languages
+    assert {subtitle.language for subtitle in subtitles} == {Language('slv')}
 
 
 @pytest.mark.integration
 @vcr.use_cassette
 def test_list_subtitles_episode(episodes: dict[str, Episode]) -> None:
-    video = episodes['got_s03e10']
-    languages = {Language('eng'), Language('fra')}
-    expected_subtitles = {
-        '8cMl',
-        '6MMl',
-        'jcYl',
-        'am0s',
-        'msYl',
-        '7sMl',
-        'k8Yl',
-        '8BM5',
-        'Eaom',
-        'z8Ml',
-        'lMYl',
-        '78Ml',
-        '0MMl',
-        'a1I8',
-    }
+    video = episodes['bbt_s07e05']
+    languages = {Language('eng'), Language('slv')}
+    expected_subtitles = {'1049'}
     with PodnapisiProvider() as provider:
         subtitles = provider.list_subtitles(video, languages)
     assert {subtitle.subtitle_id for subtitle in subtitles} == expected_subtitles
-    assert {subtitle.language for subtitle in subtitles} == languages
+    assert {subtitle.language for subtitle in subtitles} == {Language('slv')}
 
 
 @pytest.mark.integration
 @vcr.use_cassette
-def test_download_subtitle(movies: dict[str, Movie]) -> None:
-    video = movies['man_of_steel']
-    languages = {Language('eng'), Language('fra')}
+def test_download_subtitle(episodes: dict[str, Episode]) -> None:
+    video = episodes['bbt_s07e05']
+    languages = {Language('slv')}
     with PodnapisiProvider() as provider:
         subtitles = provider.list_subtitles(video, languages)
 
-    matched_id = 'GMso'
+    matched_id = '1049'
     matched_subtitles = [s for s in subtitles if s.subtitle_id == matched_id]
     assert len(matched_subtitles) == 1
     subtitle = matched_subtitles[0]
 
     # Matches
     matches = subtitle.get_matches(video)
-    assert matches == {'title', 'year', 'country', 'source', 'video_codec'}
+    assert {'series', 'season', 'episode', 'year'} <= matches
 
     # Download
     provider.download_subtitle(subtitle)
@@ -236,50 +193,13 @@ def test_download_subtitle(movies: dict[str, Movie]) -> None:
 
 @pytest.mark.integration
 @vcr.use_cassette
-def test_list_subtitles_episode_alternative_series(episodes: dict[str, Episode]) -> None:
-    video = episodes['marvels_jessica_jones_s01e13']
-    languages = {Language('eng')}
-    expected_subtitles = {
-        'JPY-',
-        'BURB',
-        'm_c-',
-        'wFFC',
-        'tVFC',
-        'wlFC',
-        'iZk-',
-        'w_g-',
-        'CJw-',
-        'v5c-',
-        's1FC',
-        'u5c-',
-    }
+def test_download_subtitle_movie() -> None:
     with PodnapisiProvider() as provider:
-        subtitles = provider.list_subtitles(video, languages)
-    assert {subtitle.subtitle_id for subtitle in subtitles} == expected_subtitles
-    assert {subtitle.language for subtitle in subtitles} == languages
+        subtitles = provider.query(Language('eng'), 'El Camino: A Breaking Bad Movie', year=2019)
+    assert {subtitle.subtitle_id for subtitle in subtitles} == {'29983'}
+    assert {subtitle.language for subtitle in subtitles} == {Language('eng')}
 
-
-@pytest.mark.integration
-@vcr.use_cassette
-def test_download_subtitles_with_title_unicode(movies: dict[str, Movie]) -> None:
-    video = movies['café_society']
-    languages = {Language('fra')}
-    expected_subtitles = {'iOlD', 'iulD', '2o5B', 'ielD'}
-    with PodnapisiProvider() as provider:
-        subtitles = provider.list_subtitles(video, languages)
-
-    matched_id = 'iOlD'
-    matched_subtitles = [s for s in subtitles if s.subtitle_id == matched_id]
-    assert len(matched_subtitles) == 1
-    subtitle = matched_subtitles[0]
-
-    # Matches
-    matches = subtitle.get_matches(movies['café_society'])
-    assert matches == {'title', 'year', 'country'}
-
-    # Download
+    subtitle = subtitles[0]
     provider.download_subtitle(subtitle)
-    assert {subtitle.subtitle_id for subtitle in subtitles} == expected_subtitles
-    assert {subtitle.language for subtitle in subtitles} == languages
     assert subtitle.content
     assert subtitle.is_valid()

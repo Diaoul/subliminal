@@ -147,9 +147,9 @@ Listing
 To list subtitles, subliminal provides a :func:`~subliminal.core.list_subtitles` function that will return all found
 subtitles:
 
-    >>> subtitles = list_subtitles([video], {Language('hun')}, providers=['podnapisi'])
+    >>> subtitles = list_subtitles([video], {Language('slv')}, providers=['podnapisi'])
     >>> subtitles[video]
-    [<PodnapisiSubtitle 'ZtAW' [hu]>, <PodnapisiSubtitle 'ONAW' [hu]>]
+    [<PodnapisiSubtitle '15806' [sl]>]
 
 .. note::
 
@@ -164,15 +164,13 @@ them to the video and tell you exactly what matches with :meth:`~subliminal.subt
 
     >>> for s in subtitles[video]:
     ...     sorted(s.get_matches(video))
-    ['country', 'episode', 'release_group', 'season', 'series', 'source', 'video_codec', 'year']
     ['country', 'episode', 'season', 'series', 'source', 'year']
 
 And then compute a score with those matches with :func:`~subliminal.score.compute_score`:
 
     >>> for s in subtitles[video]:
     ...     {s: compute_score(s, video)}
-    {<PodnapisiSubtitle 'ZtAW' [hu]>: 941}
-    {<PodnapisiSubtitle 'ONAW' [hu]>: 922}
+    {<PodnapisiSubtitle '15806' [sl]>: 922}
 
 Now you should have a better idea about which one you should choose.
 
@@ -185,25 +183,25 @@ We can settle on the first subtitle and download its content using :func:`~subli
     True
     >>> download_subtitles([subtitle])
     >>> subtitle.content.split(b'\n')[2]
-    b'Elszaladok a boltba'
+    b"{232}{336}Zdravo, Sheldon. -Zdravo. Pri\x9ael|sem na stri\x9eenje las h g. D'Onofriu."
 
 If you want a string instead of bytes, you can access decoded content with the
 :attr:`~subliminal.subtitle.Subtitle.text` property:
 
     >>> subtitle.text.split('\n')[3]
-    'néhány apróságért.'
+    '{337}{412}Žal mi je, a stric Tony je|v bolnišnici. Hudo bolan je.'
 
 Downloading best subtitles
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 Downloading best subtitles is what you want to do in almost all cases, as a shortcut for listing, scoring and
 downloading you can use :func:`~subliminal.core.download_best_subtitles`:
 
-    >>> best_subtitles = download_best_subtitles([video], {Language('hun')}, providers=['podnapisi'])
+    >>> best_subtitles = download_best_subtitles([video], {Language('slv')}, providers=['podnapisi'])
     >>> best_subtitles[video]
-    [<PodnapisiSubtitle 'ZtAW' [hu]>]
+    [<PodnapisiSubtitle '15806' [sl]>]
     >>> best_subtitle = best_subtitles[video][0]
     >>> best_subtitle.content.split(b'\n')[2]
-    b'Elszaladok a boltba'
+    b"{232}{336}Zdravo, Sheldon. -Zdravo. Pri\x9ael|sem na stri\x9eenje las h g. D'Onofriu."
 
 We end up with the same subtitle but with one line of code. Neat.
 
@@ -212,10 +210,9 @@ Save
 We got ourselves a nice subtitle, now we can save it on the file system using :func:`~subliminal.core.save_subtitles`:
 
     >>> save_subtitles(video, [best_subtitle])
-    [<PodnapisiSubtitle 'ZtAW' [hu]>]
-    >>> 'The.Big.Bang.Theory.S05E18.HDTV.x264-LOL.hu.srt' in os.listdir()
+    [<PodnapisiSubtitle '15806' [sl]>]
+    >>> 'The.Big.Bang.Theory.S05E18.HDTV.x264-LOL.sl.sub' in os.listdir()
     True
-
 
     .. testcleanup::
 

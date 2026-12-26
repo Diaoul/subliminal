@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+from typing import TYPE_CHECKING
 from unittest.mock import patch
 
 import pytest
@@ -12,6 +13,9 @@ from vcr import VCR
 from subliminal.exceptions import NotInitializedProviderError
 from subliminal.providers.subtis import SubtisError, SubtisProvider, SubtisSubtitle, __version__
 from subliminal.video import Episode, Movie
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 vcr = VCR(
     path_transformer=lambda path: path + '.yaml',
@@ -185,6 +189,21 @@ def test_list_subtitles_hash() -> None:
     assert len(subtitles) == 1
     assert subtitles[0].id == '247'
     assert 'hash' in subtitles[0].get_matches(video)
+
+
+def test_hash_video_unreadable(tmp_path: Path) -> None:
+    """A file that shrinks while it is read, or a path that cannot exist, has no hash."""
+    video = tmp_path / 'movie.mkv'
+    video.write_bytes(b'0' * 1000)
+    with patch('subliminal.refiners.hash.os.path.getsize', return_value=200_000):
+        assert SubtisProvider.hash_video(str(video)) is None
+    assert SubtisProvider.hash_video('/a\0b.mkv') is None
+
+
+def test_list_subtitles_no_language(movies: dict[str, Movie]) -> None:
+    with SubtisProvider() as provider, patch.object(provider.session, 'get') as get:
+        assert provider.list_subtitles(movies['man_of_steel'], set()) == []
+    get.assert_not_called()
 
 
 @pytest.mark.integration

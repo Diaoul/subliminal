@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import os
+import struct
 from typing import TYPE_CHECKING, ClassVar
 
 from babelfish import Language
@@ -46,8 +47,8 @@ def read_answer(status: int, body: bytes, found: Any) -> tuple[str, Any]:
     """
     Classify an answer of the /v2 API by the rule every Subtis client follows.
 
-    That rule is in `packages/shared/v2/result.ts`. `found` is what the route's parser made of the
-    body, None when it does not fit. Returns `(kind, value)`:
+    `found` is what the route's parser made of the body, None when it does not fit. Returns
+    `(kind, value)`:
 
     - `FOUND` and `found`: a 2xx whose body fits the route.
     - `NONE` and the API's message: a 400 or 404 whose body is the API's JSON error,
@@ -81,7 +82,8 @@ def api_error_message(body: bytes) -> str | None:
 
 def read_match(status: int, body: bytes, api_base: str = API_BASE) -> tuple[str, Any]:
     """An answer of `/v2/subtitles/match`. Found is the match, a dict that `parse_match` checked."""
-    return read_answer(status, body, parse_match(body, api_base) if 200 <= status < 300 else None)
+    found = parse_match(body, api_base) if 200 <= status < 300 else None
+    return read_answer(status, body, found)
 
 
 def parse_match(body: bytes, api_base: str = API_BASE) -> dict[str, Any] | None:
@@ -89,8 +91,8 @@ def parse_match(body: bytes, api_base: str = API_BASE) -> dict[str, Any] | None:
     The match in a `/v2/subtitles/match` body, or None when it does not fit.
 
     It fits with positive pair IDs, the lookup that found it, an SRT, and as `subtitle_link` the
-    pair's download link on this API, the only URL a client fetches. `is_synced` and `imdb_id`
-    are optional.
+    pair's download link on this API, the only URL a client fetches. `is_synced`, `imdb_id` and
+    `releases` are optional.
     """
     try:
         match = json.loads(body)
@@ -99,6 +101,8 @@ def parse_match(body: bytes, api_base: str = API_BASE) -> dict[str, Any] | None:
     if not isinstance(match, dict):
         return None
     torrent_id, subtitle_id = match.get("torrent_id"), match.get("subtitle_id")
+    releases = match.get("releases", [])
+    link = match.get("subtitle_link")
     if (
         type(torrent_id) is int
         and torrent_id > 0
@@ -107,7 +111,9 @@ def parse_match(body: bytes, api_base: str = API_BASE) -> dict[str, Any] | None:
         and match.get("matched_by") in MATCH_METHODS
         and match.get("file_extension", "srt") == "srt"
         and isinstance(match.get("imdb_id", ""), str)
-        and match.get("subtitle_link") == download_link(torrent_id, subtitle_id, api_base)
+        and isinstance(releases, list)
+        and all(isinstance(release, str) for release in releases)
+        and link == download_link(torrent_id, subtitle_id, api_base)
     ):
         return match
     return None
@@ -278,7 +284,7 @@ class SubtisProvider(Provider[SubtisSubtitle]):
 
         try:
             return hash_opensubtitles(video_path)
-        except OSError:
+        except (OSError, ValueError, struct.error):
             logger.debug('Could not compute the video hash')
             return None
 
@@ -339,7 +345,7 @@ class SubtisProvider(Provider[SubtisSubtitle]):
 
     def list_subtitles(self, video: Video, languages: Set[Language]) -> list[SubtisSubtitle]:
         """List all the subtitles for the video."""
-        if not isinstance(video, Movie):
+        if not isinstance(video, Movie) or not languages:
             return []
 
         # Subtis has one Spanish subtitle per video, of no known variant: one request, one result, labelled plain

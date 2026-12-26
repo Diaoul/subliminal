@@ -1,0 +1,54 @@
+interactions:
+- request:
+    body: null
+    headers:
+      Accept:
+      - application/json
+      Accept-Encoding:
+      - gzip, deflate
+      Connection:
+      - keep-alive
+      User-Agent:
+      - Subliminal/0.1
+    method: GET
+    uri: https://api.subt.is/v2/subtitles/match?client=subliminal&filename=A.Minecraft.Movie.2025.1080p.WEBRip.x265.10bit.AAC5.1-%5BYTS.MX%5D.mp4
+  response:
+    body:
+      string: '{"torrent_id":94,"subtitle_id":247,"match_tier":1,"queried_times":1310,"subtitle_link":"https://api.subt.is/v2/torrents/94/subtitles/247/download","matched_by":"filename"}'
+    headers:
+      Access-Control-Allow-Origin:
+      - '*'
+      Cache-Control:
+      - no-store
+      Content-Type:
+      - application/json
+      Cross-Origin-Opener-Policy:
+      - same-origin
+      Cross-Origin-Resource-Policy:
+      - same-origin
+      Origin-Agent-Cluster:
+      - ?1
+      Referrer-Policy:
+      - no-referrer
+      Strict-Transport-Security:
+      - max-age=15552000; includeSubDomains
+      Transfer-Encoding:
+      - chunked
+      X-Content-Type-Options:
+      - nosniff
+      X-DNS-Prefetch-Control:
+      - 'off'
+      X-Download-Options:
+      - noopen
+      X-Frame-Options:
+      - SAMEORIGIN
+      X-Permitted-Cross-Domain-Policies:
+      - none
+      X-XSS-Protection:
+      - '0'
+      content-length:
+      - '171'
+    status:
+      code: 200
+      message: OK
+version: 1

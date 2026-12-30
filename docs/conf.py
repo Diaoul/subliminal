@@ -33,6 +33,9 @@ nitpick_ignore = [
     ('py:class', 'asyncio.locks.Semaphore'),
 ]
 
+# babelfish has no API reference to link to.
+nitpick_ignore_regex = [('py:class', r'babelfish\..*')]
+
 
 # Add any Sphinx extension module names here, as strings. They can be
 # extensions coming with Sphinx (named 'sphinx.ext.*') or your custom
@@ -308,7 +311,6 @@ texinfo_documents = [
 intersphinx_mapping = {
     'python': ('https://docs.python.org/3.12', None),
     'guessit': ('https://guessit.readthedocs.org/en/latest', None),
-    'babelfish': ('https://babelfish.readthedocs.org/en/latest', None),
     'dogpilecache': ('https://dogpilecache.sqlalchemy.org/en/latest', None),
     'stevedore': ('https://docs.openstack.org/stevedore/latest', None),
     'click': ('https://click.palletsprojects.com/en/latest/', None),

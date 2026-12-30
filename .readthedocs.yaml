@@ -8,13 +8,10 @@ build:
   tools:
     # Keep in sync with CI.yaml/docs, hatch.toml and tox/docs.
     python: "3.13"
-
-python:
-  install:
-    - method: pip
-      path: .
-      extra_requirements:
-        - docs
+  jobs:
+    install:
+      - pip install --upgrade pip
+      - pip install --group docs .
 
 sphinx:
   configuration: docs/conf.py

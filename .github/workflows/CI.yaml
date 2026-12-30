@@ -96,7 +96,7 @@ jobs:
 
       - name: Install in dev mode & import
         run: |
-          python -Im pip install -e .[dev]
+          python -Im pip install -e . --group dev
           python -Ic 'import subliminal; print(subliminal.__version__)'
 
   build-package:

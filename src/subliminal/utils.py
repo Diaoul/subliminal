@@ -78,6 +78,9 @@ def safely_guessit(name: str | None, options: dict[str, Any] | None = None) -> d
             result[k] = [int(x) for x in v] if is_iterable(v) else int(v)
         elif k in force_list_str:
             result[k] = ensure_list(v)
+        elif k == 'country':
+            # Keep the babelfish object, guessit gives a list when it finds several
+            result[k] = v[0] if is_iterable(v) else v
         else:
             # Default format to str
             result[k] = ensure_str(v)

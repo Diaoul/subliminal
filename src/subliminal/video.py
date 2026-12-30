@@ -7,13 +7,15 @@ import os
 from collections.abc import Mapping, MutableMapping, MutableSequence, Sequence, Set
 from typing import TYPE_CHECKING, Any, TypedDict, cast
 
+from babelfish import Country  # type: ignore[import-untyped]
+
 from subliminal.exceptions import GuessingError
 from subliminal.utils import ensure_list, ensure_str, get_age, matches_extended_title, safely_guessit
 
 if TYPE_CHECKING:
     from datetime import timedelta
 
-    from babelfish import Country, Language  # type: ignore[import-untyped]
+    from babelfish import Language  # type: ignore[import-untyped]
 
     from subliminal.subtitle import Subtitle
 
@@ -76,6 +78,8 @@ class Video:
     #: Name or path of the video, read-only.
     _name: str
 
+    _country: Country | None
+
     #: Source of the video (HDTV, Web, Blu-ray, ...)
     source: str | None
 
@@ -112,9 +116,6 @@ class Video:
     #: Year of the video
     year: int | None
 
-    #: Country of the video
-    country: Country | None
-
     #: External ids of the video from different databases (IMDb, TMDB, ...)
     external_ids: VideoExternalIds
 
@@ -142,7 +143,7 @@ class Video:
         subtitles: Sequence[Subtitle] | None = None,
         title: str | None = None,
         year: int | None = None,
-        country: Country | None = None,
+        country: Country | str | None = None,
         external_ids: VideoExternalIds | None = None,
     ) -> None:
         self._name = name
@@ -168,6 +169,17 @@ class Video:
         """Name or path of the video, read-only."""
         # Because it is used in __hash__, it needs to be immutable.
         return self._name
+
+    @property
+    def country(self) -> Country | None:
+        """Country of the video, a 2-letter code is converted to a :class:`~babelfish.country.Country`."""
+        return self._country
+
+    @country.setter
+    def country(self, value: Country | str | None) -> None:
+        if value is not None and not isinstance(value, Country):
+            value = Country(value)
+        self._country = value
 
     @property
     def exists(self) -> bool:
@@ -392,9 +404,6 @@ class Movie(Video):
 
     #: Year of the movie
     year: int | None
-
-    #: Country of the movie
-    country: Country | None
 
     #: Alternative titles of the movie
     alternative_titles: list[str]

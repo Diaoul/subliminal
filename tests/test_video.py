@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any
 from unittest.mock import Mock
 
 import pytest
-from babelfish import Language
+from babelfish import Country, Language
 from packaging.version import Version
 
 from subliminal.subtitle import Subtitle
@@ -80,6 +80,21 @@ def test_video_fromguess_movie(movies: dict[str, Movie], monkeypatch: pytest.Mon
     monkeypatch.setattr(Movie, 'fromguess', Mock())
     Video.fromguess(movies['man_of_steel'].name, guess)
     assert Movie.fromguess.called  # type: ignore[attr-defined]  # ty: ignore[unresolved-attribute]
+
+
+def test_video_country() -> None:
+    video = Movie('name', 'title', country='US')
+    assert video.country == Country('US')
+    assert isinstance(video.country, Country)
+
+    video.update({'country': 'GB'})
+    assert video.country == Country('GB')
+
+    video.country = None
+    assert video.country is None
+
+    with pytest.raises(ValueError, match='not a valid country'):
+        video.country = 'nope'
 
 
 def test_video_fromguess_wrong_type(episodes: dict[str, Episode]) -> None:

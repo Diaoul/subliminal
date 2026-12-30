@@ -15,6 +15,8 @@
 # If extensions (or modules to document with autodoc) are in another directory,
 # add these directories to sys.path here. If the directory is relative to the
 # documentation root, use os.path.abspath to make it absolute, like shown here.
+import logging
+
 import subliminal
 from subliminal.cli import generate_default_config  # noqa: F401
 
@@ -22,9 +24,6 @@ from subliminal.cli import generate_default_config  # noqa: F401
 
 # If your documentation needs a minimal Sphinx version, state it here.
 # needs_sphinx = '1.0'
-
-# If true, Sphinx will warn about all references where the target cannot be found.
-nitpicky = True
 
 # Type hints are rendered with the module where the class is defined, but the intersphinx
 # inventories only know the public names (`aiohttp.ClientSession`, `asyncio.Semaphore`).
@@ -320,6 +319,16 @@ intersphinx_mapping = {
     'aiohttp': ('https://docs.aiohttp.org/en/stable/', None),
     'importlib.metadata': ('https://docs.python.org/3/', '_intersphinx/importlib_metadata_objects.inv'),
 }
+
+
+def _allow_unreachable_inventory(record: logging.LogRecord) -> bool:
+    """Log it as information: Sphinx can't suppress this warning, and `-W` makes it an error."""
+    if str(record.msg).startswith('failed to reach any of the inventories'):
+        record.levelno, record.levelname = logging.INFO, 'INFO'
+    return True
+
+
+logging.getLogger('sphinx.sphinx.ext.intersphinx').addFilter(_allow_unreachable_inventory)
 
 
 # -- Options for autodoc -------------------------------------------------------

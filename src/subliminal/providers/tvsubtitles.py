@@ -192,7 +192,7 @@ class TVsubtitlesProvider(AsyncProvider):
         """
         return {
             'User-Agent': self.user_agent,
-            'Origin': self.server_url,
+            'Origin': f'{self.server_url}/',
         }
 
     async def _request(
@@ -402,7 +402,8 @@ class TVsubtitlesProvider(AsyncProvider):
             # Find the filename
             soup = ParserBeautifulSoup(content, ['lxml', 'html.parser'])
             parts = script_re.findall(soup.script.text)  # type: ignore[union-attr]  # ty: ignore[unresolved-attribute]
-            filepath = ''.join(p[1] for p in parts)
+            filepath = '/' + ''.join(p[1] for p in parts)
+            logger.debug(f'No direct download, reconstruct the file link: {filepath}')
 
             if not filepath:
                 url = self.server_url + f'/download-{subtitle.subtitle_id}.html'

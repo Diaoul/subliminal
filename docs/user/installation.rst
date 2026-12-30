@@ -17,11 +17,11 @@ From source
 -----------
 
 If you want to modify the code, `fork <https://github.com/subliminal-org/subliminal/fork>`_ this repo,
-clone your fork locally and install a development version::
+clone your fork locally and install a development version (this needs pip 25.1 or later)::
 
     $ git clone https://github.com/<my-username>/subliminal
     $ cd subliminal
-    $ pip install --user -e '.[dev,tests,docs]'
+    $ pip install --user -e . --group dev --group docs
 
 External dependencies
 ---------------------

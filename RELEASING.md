@@ -3,7 +3,7 @@
 The git commands assume the following remotes are setup:
 
 * ``origin``: your own fork of the repository.
-* ``upstream``: the ``Diaoul/subliminal`` official repository.
+* ``upstream``: the ``subliminal-org/subliminal`` official repository.
 
 ## Preparing a new release: Manual method
 
@@ -26,7 +26,7 @@ to limit errors.
 
 We use an automated workflow for releases, that uses GitHub workflows and is triggered
 by [manually running](https://docs.github.com/en/actions/managing-workflow-runs/manually-running-a-workflow)
-the [prepare-release-pr workflow](https://github.com/Diaoul/subliminal/actions/workflows/prepare-release-pr.yaml)
+the [prepare-release-pr workflow](https://github.com/subliminal-org/subliminal/actions/workflows/prepare-release-pr.yaml)
 on GitHub Actions.
 
 1. The automation will decide the new version number based on the following criteria:
@@ -88,13 +88,13 @@ Both automatic and manual processes described above follow the same steps from t
 * After all tests pass and the PR has been approved, merge the PR.
 
 * Then tag and push the new release with ``git tag <version>`` followed by ``git push upstream <version>``.
-  Or manually trigger the [tag-release workflow](https://github.com/Diaoul/subliminal/actions/workflows/tag-release.yaml).
+  Or manually trigger the [tag-release workflow](https://github.com/subliminal-org/subliminal/actions/workflows/tag-release.yaml).
 
 * This new tag will then trigger the
-  [publish-release workflow](https://github.com/Diaoul/subliminal/actions/workflows/publish-release.yaml),
+  [publish-release workflow](https://github.com/subliminal-org/subliminal/actions/workflows/publish-release.yaml),
   using the tag as source.
 
   This job will publish a draft for a Github release.
 
 * When the Github release draft is published, the
-  [publish workflow](https://github.com/Diaoul/subliminal/actions/workflows/publish.yaml) will publish to PyPI.
+  [publish workflow](https://github.com/subliminal-org/subliminal/actions/workflows/publish.yaml) will publish to PyPI.

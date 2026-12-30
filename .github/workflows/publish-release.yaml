@@ -53,7 +53,7 @@ jobs:
   github-release:
     name: Make a GitHub Release
     needs: [build-package]
-    if: github.repository == 'Diaoul/subliminal'
+    if: github.repository == 'subliminal-org/subliminal'
     runs-on: ubuntu-latest
     permissions:
       # IMPORTANT: mandatory for making GitHub Releases

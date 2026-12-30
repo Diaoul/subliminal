@@ -40,7 +40,7 @@ jobs:
       id-token: write
     # only publish to PyPI on Github release published
     if: |
-      github.repository == 'Diaoul/subliminal'
+      github.repository == 'subliminal-org/subliminal'
       && github.event_name == 'release'
       && github.event.action == 'published'
     steps:

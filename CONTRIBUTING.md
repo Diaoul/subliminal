@@ -49,7 +49,7 @@ We recommend using the Python version from the `.python-version-default` file in
 
 ---
 
-Then, [fork](https://github.com/Diaoul/subliminal/fork) the repository on GitHub.
+Then, [fork](https://github.com/subliminal-org/subliminal/fork) the repository on GitHub.
 
 Clone the fork to your computer:
 
@@ -66,7 +66,7 @@ $ git clone https://github.com/<your-username>/subliminal.git
 Then add the *subliminal* repository as *upstream* remote:
 
 ```console
-$ git remote add -t main -m main --tags upstream https://github.com/Diaoul/subliminal.git
+$ git remote add -t main -m main --tags upstream https://github.com/subliminal-org/subliminal.git
 ```
 
 The next step is to sync your local copy with the upstream repository:
@@ -159,7 +159,7 @@ If your change is noteworthy, there needs to be a changelog entry so our users c
 
 To avoid merge conflicts, we use the [*Towncrier*](https://pypi.org/project/towncrier) package to manage our changelog.
 *towncrier* uses independent *Markdown* files for each pull request – so called *news fragments* – instead of one monolithic changelog file.
-On release, those news fragments are compiled into our [`HISTORY.rst`](https://github.com/Diaoul/subliminal/blob/main/HISTORY.rst).
+On release, those news fragments are compiled into our [`HISTORY.rst`](https://github.com/subliminal-org/subliminal/blob/main/HISTORY.rst).
 
 You don't need to install *Towncrier* yourself, you just have to abide by a few simple rules:
 
@@ -195,7 +195,7 @@ Example entry:
 *Thanks to Hynek and the [attrs development team](https://github.com/python-attrs/attrs) for the fantastic workflows and documentation, this file was shamelessly modified from theirs.*
 
 
-[CI]: https://github.com/Diaoul/subliminal/actions?query=workflow%3ACI
+[CI]: https://github.com/subliminal-org/subliminal/actions?query=workflow%3ACI
 [*pre-commit*]: https://pre-commit.com/
 [*tox*]: https://tox.wiki/
 [semantic newlines]: https://rhodesmill.org/brandon/2012/one-sentence-per-line/

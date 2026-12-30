@@ -19,7 +19,6 @@ else:  # pragma: no cover
 import aiohttp
 from babelfish import Language, language_converters  # type: ignore[import-untyped]
 
-from subliminal import __short_version__
 from subliminal.cache import EPISODE_EXPIRATION_TIME, SHOW_EXPIRATION_TIME, region
 from subliminal.exceptions import NotInitializedProviderError, ProviderError
 from subliminal.matches import guess_matches
@@ -119,11 +118,14 @@ class TVsubtitlesProvider(AsyncProvider):
 
     languages: ClassVar[Set[Language]] = tvsubtitles_languages
     video_types: ClassVar = (Episode,)
-    server_url: ClassVar[str] = 'https://www.tvsubtitles.net/'
+    server_url: ClassVar[str] = 'https://www.tvsubtitles.net'
     subtitle_class: ClassVar = TVsubtitlesSubtitle
 
-    # Any user agent containing 'Subliminal' was blocked
-    user_agent = f'Lanimilbus/{__short_version__}'
+    # Any user agent containing 'Subliminal' is blocked by TVSubtitles
+    user_agent: str = (
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
+        '(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+    )
     timeout: float
     max_concurrent_requests: int
 
@@ -246,7 +248,7 @@ class TVsubtitlesProvider(AsyncProvider):
         """
         # make the search
         logger.info('Searching show id for %r', series)
-        content = await self._request('POST', 'search2.php', data={'qs': series})
+        content = await self._request('POST', '/search2.php', data={'qs': series})
         soup = ParserBeautifulSoup(content, ['lxml', 'html.parser'])
 
         # get the series out of the suggestions
@@ -283,7 +285,7 @@ class TVsubtitlesProvider(AsyncProvider):
             raise NotInitializedProviderError
         # get the page of the season of the show
         logger.info('Getting the page of show id %d, season %d', show_id, season)
-        content = await self._request('GET', f'tvshow-{show_id:d}-{season:d}.html')
+        content = await self._request('GET', f'/tvshow-{show_id:d}-{season:d}.html')
         soup = ParserBeautifulSoup(content, ['lxml', 'html.parser'])
 
         # loop over episode rows
@@ -327,7 +329,7 @@ class TVsubtitlesProvider(AsyncProvider):
 
         # get the episode page
         logger.info('Getting the page for episode %d', episode_ids[episode])
-        content = await self._request('GET', f'episode-{episode_ids[episode]:d}.html')
+        content = await self._request('GET', f'/episode-{episode_ids[episode]:d}.html')
         soup = ParserBeautifulSoup(content, ['lxml', 'html.parser'])
 
         # loop over subtitles rows
@@ -388,7 +390,7 @@ class TVsubtitlesProvider(AsyncProvider):
             raise NotInitializedProviderError
         # download as a zip
         logger.info('Downloading subtitle %r', subtitle)
-        content = await self._request('GET', f'download-{subtitle.subtitle_id}.html')
+        content = await self._request('GET', f'/download-{subtitle.subtitle_id}.html')
 
         # Not direct download
         if b'</script>' in content:
@@ -398,7 +400,7 @@ class TVsubtitlesProvider(AsyncProvider):
             filepath = ''.join(p[1] for p in parts)
 
             if not filepath:
-                url = self.server_url + f'download-{subtitle.subtitle_id}.html'
+                url = self.server_url + f'/download-{subtitle.subtitle_id}.html'
                 msg = f'Cannot find the subtitle name to download from {url}'
                 raise ValueError(msg)
 

@@ -39,7 +39,7 @@ provided, it looks for a ``subliminal.toml`` file in the default configuration f
 
 - Linux: ``/home/<user>/.config/subliminal/subliminal.toml``
 - MacOS: ``/Users/<user>/Library/Application Support/subliminal/subliminal.toml``
-- Windows: ``C:\\Users\\<user>\\AppData\\Local\\Acme\\subliminal\\subliminal.toml``
+- Windows: ``C:\Users\<user>\AppData\Local\subliminal\subliminal\subliminal.toml``
 
 Follow the documentation about the :ref:`configuration-file` with examples.
 

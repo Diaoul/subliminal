@@ -1,4 +1,4 @@
-name: Scheduled Tests
+name: Live Tests
 
 on:
   schedule:
@@ -18,7 +18,7 @@ env:
 
 jobs:
   test-api:
-    name: Run tests with deleted requests cassettes
+    name: Run live tests, with deleted cassettes
     if: |
       (github.repository == 'subliminal-org/subliminal' && github.event_name == 'schedule')
       || github.event_name == 'workflow_dispatch'
@@ -29,18 +29,22 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
-          python-version: "3.x"
+          python-version-file: .python-version-default
+
       - name: Prepare tests
         uses: $/.github/actions/prepare-tests
       - name: Display downloaded files
         run: ls -R tests/data
-      - name: install
-        run: |
-          python -Im pip install -U pip
-          python -Im pip install -e ".[tests]"
-      - name: remove cassettes
+      - name: Install hatch
+        run: python -Im pip install hatch
+
+      - name: Remove cassettes
         run: |
           rm -rf tests/cassettes
-      - name: run test
-        run: |
-          pytest
+
+      - name: Run tests
+        env:
+          # Some tests default to "none", which cannot record the removed cassettes
+          VCR_RECORD_MODE: "once"
+        # "-n 0" runs the tests serially, to go easy on the providers' APIs
+        run: hatch -v run +py="$(cat .python-version-default)" tests:run -n 0

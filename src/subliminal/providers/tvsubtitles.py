@@ -114,7 +114,12 @@ class TVsubtitlesSubtitle(Subtitle):
 
 
 class TVsubtitlesProvider(AsyncProvider):
-    """TVsubtitles Provider."""
+    """TVsubtitles Provider.
+
+    :param int timeout: timeout in seconds. Default to 20.
+    :param int max_concurrent_requests: maximum number of requests in flight for this provider.
+        Default to 5
+    """
 
     languages: ClassVar[Set[Language]] = tvsubtitles_languages
     video_types: ClassVar = (Episode,)

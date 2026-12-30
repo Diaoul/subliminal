@@ -31,11 +31,11 @@ class InvalidFeatureRelease(Exception):  # noqa: D101
 
 PR_BODY = """\
 Created by the [prepare release pr]\
-(https://github.com/Diaoul/subliminal/actions/workflows/prepare-release-pr.yaml) workflow.
+(https://github.com/subliminal-org/subliminal/actions/workflows/prepare-release-pr.yaml) workflow.
 
 Once all builds pass and it has been **approved** by one or more maintainers and **merged**,
 it will trigger the [publish]\
-(https://github.com/Diaoul/subliminat/actions/workflows/publish.yaml) workflow that will:
+(https://github.com/subliminal-org/subliminal/actions/workflows/publish.yaml) workflow that will:
 
 * Tag the commit with version `{version}`.
 * Create a Github release for version `{version}`.

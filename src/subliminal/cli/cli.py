@@ -50,7 +50,7 @@ default_config_path = dirs.user_config_path / 'subliminal.toml'
 
 @click.group(
     context_settings={'max_content_width': 100},
-    epilog='Suggestions and bug reports are greatly appreciated: https://github.com/Diaoul/subliminal/',
+    epilog='Suggestions and bug reports are greatly appreciated: https://github.com/subliminal-org/subliminal/',
 )
 @click.option(
     '-c',

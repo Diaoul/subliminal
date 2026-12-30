@@ -103,7 +103,7 @@ def test_safely_guessit_with_empty_string() -> None:
 
 
 def test_safely_guessit_with_error() -> None:
-    """Regression test for https://github.com/Diaoul/subliminal/issues/1351"""
+    """Regression test for https://github.com/subliminal-org/subliminal/issues/1351"""
     result = safely_guessit(
         'ed2k://|file|ehad%20mishelanu.[wnet.co.il].avi|734373888|D26A70D1ECD306AFA3E8B9A55D681E4B|/',
         {'type': 'movie'},
@@ -112,7 +112,7 @@ def test_safely_guessit_with_error() -> None:
 
 
 def test_safely_guessit_force_formatting() -> None:
-    """Regression test for https://github.com/Diaoul/subliminal/issues/1235"""
+    """Regression test for https://github.com/subliminal-org/subliminal/issues/1235"""
     name = 'Adam-12 1968 Season 1 Complete x264 [i_c]/Adam-12 S01E02 Log 141 The Color TV Bandit.mkv'
     result = safely_guessit(name)
 

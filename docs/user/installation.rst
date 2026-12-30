@@ -16,7 +16,7 @@ Subliminal can be also be installed as a regular python module by running::
 From source
 -----------
 
-If you want to modify the code, `fork <https://github.com/Diaoul/subliminal/fork>`_ this repo,
+If you want to modify the code, `fork <https://github.com/subliminal-org/subliminal/fork>`_ this repo,
 clone your fork locally and install a development version::
 
     $ git clone https://github.com/<my-username>/subliminal

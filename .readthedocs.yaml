@@ -9,6 +9,9 @@ build:
     # Keep in sync with CI.yaml/docs, hatch.toml and tox/docs.
     python: "3.13"
   jobs:
+    # The version comes from the git tags, which the shallow clone lacks.
+    post_checkout:
+      - git fetch --unshallow --tags || true
     install:
       - pip install --upgrade pip
       - pip install --group docs .

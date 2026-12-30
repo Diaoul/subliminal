@@ -101,7 +101,11 @@ By default, subliminal output is minimal. Run with the `--debug` flag before the
 Installation
 ------------
 For a better isolation with your system you should use a dedicated virtualenv.
-The preferred installation method is to use `pipx <https://github.com/pypa/pipx>`_ that does that for you::
+The preferred method is to use `uvx <https://docs.astral.sh/uv>`_ to call subliminal CLI (it is installed in cache) ::
+
+    $ uvx subliminal download -l en The.Big.Bang.Theory.S05E18.HDTV.x264-LOL.mp4
+
+Alternatively, it can be installed with `pipx <https://github.com/pypa/pipx>`_ ::
 
     $ pipx install subliminal
 
@@ -114,7 +118,7 @@ clone your fork locally and install a development version::
 
     $ git clone https://github.com/<my-username>/subliminal
     $ cd subliminal
-    $ pip install --user -e '.[docs,types,tests,dev]'
+    $ pip install --user -e . --group dev --group docs  # you can omit `docs` if you are not planning to build docs
 
 To extract information about the video files, `subliminal` uses `knowit <https://github.com/ratoaq2/knowit>`_.
 For better results, make sure one of its provider is installed, for instance `MediaInfo <https://mediaarea.net/en/MediaInfo>`_.

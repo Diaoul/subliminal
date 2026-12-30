@@ -9,6 +9,7 @@ from xmlrpc.client import ProtocolError
 import aiohttp
 import pytest
 import requests
+from babelfish import Country  # type: ignore[import-untyped]
 
 from subliminal.exceptions import ServiceUnavailable
 from subliminal.utils import (
@@ -76,6 +77,19 @@ def test_safely_guessit_with_options() -> None:
     assert result.get('title') == 'The Matrix'
     assert result.get('year') == 1999
     assert result.get('type') == 'movie'
+
+
+def test_safely_guessit_country() -> None:
+    result = safely_guessit('Shameless.US.S08E01.720p.HDTV.x264')
+
+    assert result['country'] == Country('US')
+    assert isinstance(result['country'], Country)
+
+
+def test_safely_guessit_several_countries(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr('subliminal.utils.guessit', lambda *_: {'country': [Country('US'), Country('GB')]})
+
+    assert safely_guessit('name')['country'] == Country('US')
 
 
 def test_safely_guessit_with_none() -> None:

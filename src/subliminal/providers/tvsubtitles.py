@@ -402,16 +402,17 @@ class TVsubtitlesProvider(AsyncProvider):
             # Find the filename
             soup = ParserBeautifulSoup(content, ['lxml', 'html.parser'])
             parts = script_re.findall(soup.script.text)  # type: ignore[union-attr]  # ty: ignore[unresolved-attribute]
-            filepath = '/' + ''.join(p[1] for p in parts)
-            logger.debug(f'No direct download, reconstruct the file link: {filepath}')
+            filepath = ''.join(p[1] for p in parts)
 
             if not filepath:
                 url = self.server_url + f'/download-{subtitle.subtitle_id}.html'
                 msg = f'Cannot find the subtitle name to download from {url}'
                 raise ValueError(msg)
 
-            # Try the direct url to the file
-            content = await self._request('GET', filepath)
+            url = f'{self.server_url}/{filepath}'
+            logger.debug(f'No direct download, reconstruct the file link: {url}')
+            # Try the direct url to the file, don't forget the separator slash
+            content = await self._request('GET', f'/{filepath}')
 
         # open the zip
         with ZipFile(io.BytesIO(content)) as zf:

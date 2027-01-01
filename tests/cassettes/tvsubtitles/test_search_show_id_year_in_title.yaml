@@ -1,25 +1,15 @@
 interactions:
 - request:
-    body: qs=Dallas
+    body:
+      qs: Dallas
     headers:
-      Accept:
-      - '*/*'
-      Accept-Encoding:
-      - gzip, deflate
-      Connection:
-      - keep-alive
-      Content-Length:
-      - '9'
-      Content-Type:
-      - application/x-www-form-urlencoded
-      Referer:
-      - https://www.tvsubtitles.net/
+      Origin:
+      - https://www.tvsubtitles.net
       User-Agent:
-      - Subliminal/2.2
-      X-Requested-With:
-      - XMLHttpRequest
+      - Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like
+        Gecko) Chrome/131.0.0.0 Safari/537.36
     method: POST
-    uri: https://www.tvsubtitles.net/search.php
+    uri: https://www.tvsubtitles.net/search2.php
   response:
     body:
       string: "<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Strict//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd\">\n<html
@@ -29,21 +19,21 @@ interactions:
         - Search</title>\n<link href=\"favicon.ico\" rel=\"shortcut icon\">\n<link
         rel=\"stylesheet\" href=\"style.css\" type=\"text/css\" />\n<link href=\"media-queries.css\"
         rel=\"stylesheet\" type=\"text/css\">\n\n</head>\n\n\t<body>\n\t<div id=\"content\">\n
-        \     <div id=\"header\">\n         <p id=\"top_info\"><noindex><a href=\"http://www.tvsubtitles.net/search.php\"><img
+        \     <div id=\"header\">\n         <p id=\"top_info\"><noindex><a href=\"http://www.tvsubtitles.net/search2.php\"><img
         src=\"images/flag-english.png\" width=\"30\" height=\"16\" alt=\"english\"
-        border=0 hspace=2></a>\n         <a href=\"https://es.tvsubtitles.net/search.php\"><img
+        border=0 hspace=2></a>\n         <a href=\"https://es.tvsubtitles.net/search2.php\"><img
         src=\"images/flag-spanish.png\" width=\"30\" height=\"16\" alt=\"spanish\"
-        border=0 hspace=2></a>\n         <a href=\"https://fr.tvsubtitles.net/search.php\"><img
+        border=0 hspace=2></a>\n         <a href=\"https://fr.tvsubtitles.net/search2.php\"><img
         src=\"images/flag-french.png\" width=\"30\" height=\"16\" alt=\"french\" border=0
-        hspace=2></a>\n         <a href=\"https://www.tvsubtitles.ru/search.php\"><img
+        hspace=2></a>\n         <a href=\"https://www.tvsubtitles.ru/search2.php\"><img
         src=\"images/flag-russian.png\" width=\"30\" height=\"16\" alt=\"russian\"
         border=0 hspace=2></a><br />\n         <a><img src=\"images/flag-none.png\"
         width=\"30\" height=\"16\" alt=\"ukrainian\" border=0 hspace=2></a>\n         <a
-        href=\"https://ua.tvsubtitles.net/search.php\"><img src=\"images/flag-ukrainian.png\"
+        href=\"https://ua.tvsubtitles.net/search2.php\"><img src=\"images/flag-ukrainian.png\"
         width=\"30\" height=\"16\" alt=\"ukrainian\" border=0 hspace=2></a>\n         <a
-        href=\"https://hu.tvsubtitles.net/search.php\"><img src=\"images/flag-hungarian.png\"
+        href=\"https://hu.tvsubtitles.net/search2.php\"><img src=\"images/flag-hungarian.png\"
         width=\"30\" height=\"16\" alt=\"hungarian\" border=0 hspace=2></a>\n         <a
-        href=\"https://gr.tvsubtitles.net/search.php\"><img src=\"images/flag-greek.png\"
+        href=\"https://gr.tvsubtitles.net/search2.php\"><img src=\"images/flag-greek.png\"
         width=\"30\" height=\"16\" alt=\"greek\" border=0 hspace=2></a><br />\n         <a
         href=\"http://www.moviesubtitles.org\" class=\"othersite\">Movie subtitles</a></noindex></p><div
         id=\"logo\">\n            <a href=\"/\" title=\"Download latest TV Show and
@@ -57,7 +47,7 @@ interactions:
         \        </ul>\n\t<span style=\"position: relative; left: -790px;top:67px;\"
         class=\"selecto\">Show subtitles <select size=\"1\" name=\"setlang\" style=\"font:
         0.95em Tahoma, Arial, sans-serif;\" onchange=\"javascript: window.location
-        = 'setlang.php?page=/search.php&setlang1=' + this.value;\">\n\t<option value=\"all\">all</option><option
+        = 'setlang.php?page=/search2.php&setlang1=' + this.value;\">\n\t<option value=\"all\">all</option><option
         value=\"en\" >english</option><option value=\"es\" >spanish</option><option
         value=\"fr\" >french</option><option value=\"de\" >german</option><option
         value=\"br\" >portuguese(br)</option><option value=\"ru\" >russian</option><option
@@ -72,7 +62,7 @@ interactions:
         >czech</option><option value=\"ro\" >romanian</option></select><img src=\"images/spacer.gif\"
         width=\"18\" height=\"12\" alt=\"\" border=\"0\" style=\"margin:2px 5px;\"
         align=\"top\">\n</span>\n         <div id=\"search\">\n            <form method=\"post\"
-        action=\"search.php\">\n               <p><input type=\"text\" name=\"qs\"
+        action=\"search2.php\">\n               <p><input type=\"text\" name=\"qs\"
         class=\"search\" value=\"\" /> <input type=\"submit\" value=\"Search\" class=\"button\"
         /></p>\n            </form>\n         </div>\n      </div><div style=\"clear:both\"
         class=\"littlevspace\"></div>\n      <div class=\"left\">\n<div class=\"left_articles\">\n
@@ -99,104 +89,127 @@ interactions:
         width=\"18\" height=\"12\" alt=\"hu\" border=0 align=absmiddle>&nbsp;<img
         src=\"images/flags/pt.gif\" width=\"18\" height=\"12\" alt=\"pt\" border=0
         align=absmiddle>&nbsp;<img src=\"images/flags/ro.gif\" width=\"18\" height=\"12\"
-        alt=\"ro\" border=0 align=absmiddle>&nbsp;</div></li></ul><br></div>\n</div>\n<div
+        alt=\"ro\" border=0 align=absmiddle>&nbsp;</div></li><li style=\"font-size:
+        120%; font-weight:bold; margin:10px 0\"><div  style=\"\"><a href=\"/tvshow-3822.html\">Americas.Sweethearts
+        Dallas Cowboys Cheerleaders (2024-2026)</a>&nbsp;&nbsp;&nbsp;<img src=\"images/flags/pt.gif\"
+        width=\"18\" height=\"12\" alt=\"pt\" border=0 align=absmiddle>&nbsp;</div></li></ul><br></div>\n</div>\n<div
         id=\"right\"><div style=\"width:300px; height: 250px;\"><script async=\"async\"
         data-cfasync=\"false\" src=\"//acquaintedpostman.com/984bb3acd60a61f2e29a4c2e9694e6ff/invoke.js\"></script>\n<div
         id=\"container-984bb3acd60a61f2e29a4c2e9694e6ff\"></div></div>\n\n<div align=\"center\"
-        style=\"font-size:10px; overflow:hidden\"></div><div class=\"boxtop\"></div>\n
+        style=\"font-size:10px; overflow:hidden\"><script>\n<!--\nvar _acic={dataProvider:10};(function(){var
+        e=document.createElement(\"script\");e.async=true;e.src=\"https://www.acint.net/aci.js\";var
+        t=document.getElementsByTagName(\"script\")[0];t.parentNode.insertBefore(e,t)})()\n//-->\n</script></div><a
+        href=\"https://www.tvsubtitles.net/ext-nissan.html\">Nissan</a><div class=\"boxtop\"></div>\n
         \        \t<div class=\"box\">\n            <p><img src=\"images/statistics.png\"
         alt=\"Site statistics\" title=\"Site statistics\" class=\"image\" />\n            <b>Site
         statistics</b><br /><table cellspacing=0 cellpadding=0><tr><td align=right>Total
-        subtitles:</td><td> 294799</td></tr><tr><td align=right>TV Shows:</td><td>
-        2299</td></tr><tr><td align=right>TV Episodes:</td><td> 79784</td></tr><tr><td
-        align=right>Downloads:</td><td> 495 742 327</td></tr></table><p style=\"margin-top:0.5em\"><b>Amount
+        subtitles:</td><td> 315110</td></tr><tr><td align=right>TV Shows:</td><td>
+        2842</td></tr><tr><td align=right>TV Episodes:</td><td> 88448</td></tr><tr><td
+        align=right>Downloads:</td><td> 532 422 026</td></tr></table><p style=\"margin-top:0.5em\"><b>Amount
         subtitles in languages:</b></p>\n<table cellspacing=0 cellpadding=0 width=100%
         style=\"margin-top:0.5em\"><td class=\"stat\"><img src=\"images/flags/en.gif\"
-        width=\"18\" height=\"12\" alt=\"english\" title=\"english\" border=0> - 68
-        121</td><td class=\"stat\"><img src=\"images/flags/fr.gif\" width=\"18\" height=\"12\"
-        alt=\"french\" title=\"french\" border=0> - 39 058</td><td class=\"stat\"><img
+        width=\"18\" height=\"12\" alt=\"english\" title=\"english\" border=0> - 77
+        183</td><td class=\"stat\"><img src=\"images/flags/fr.gif\" width=\"18\" height=\"12\"
+        alt=\"french\" title=\"french\" border=0> - 39 908</td><td class=\"stat\"><img
         src=\"images/flags/gr.gif\" width=\"18\" height=\"12\" alt=\"greek\" title=\"greek\"
-        border=0> - 35 942</td></tr>\n<tr><td class=\"stat\"><img src=\"images/flags/pt.gif\"
+        border=0> - 36 341</td></tr>\n<tr><td class=\"stat\"><img src=\"images/flags/pt.gif\"
         width=\"18\" height=\"12\" alt=\"portuguese\" title=\"portuguese\" border=0>
-        - 26 925</td><td class=\"stat\"><img src=\"images/flags/hu.gif\" width=\"18\"
-        height=\"12\" alt=\"hungarian\" title=\"hungarian\" border=0> - 19 241</td><td
+        - 30 178</td><td class=\"stat\"><img src=\"images/flags/hu.gif\" width=\"18\"
+        height=\"12\" alt=\"hungarian\" title=\"hungarian\" border=0> - 19 599</td><td
         class=\"stat\"><img src=\"images/flags/br.gif\" width=\"18\" height=\"12\"
-        alt=\"portuguese(br)\" title=\"portuguese(br)\" border=0> - 17 332</td></tr>\n<tr><td
+        alt=\"portuguese(br)\" title=\"portuguese(br)\" border=0> - 17 412</td></tr>\n<tr><td
         class=\"stat\"><img src=\"images/flags/ru.gif\" width=\"18\" height=\"12\"
-        alt=\"russian\" title=\"russian\" border=0> - 15 506</td><td class=\"stat\"><img
+        alt=\"russian\" title=\"russian\" border=0> - 15 746</td><td class=\"stat\"><img
         src=\"images/flags/es.gif\" width=\"18\" height=\"12\" alt=\"spanish\" title=\"spanish\"
-        border=0> - 14 346</td><td class=\"stat\"><img src=\"images/flags/ro.gif\"
+        border=0> - 15 462</td><td class=\"stat\"><img src=\"images/flags/ro.gif\"
         width=\"18\" height=\"12\" alt=\"romanian\" title=\"romanian\" border=0> -
-        13 092</td></tr>\n<tr><td class=\"stat\"><img src=\"images/flags/pl.gif\"
-        width=\"18\" height=\"12\" alt=\"polish\" title=\"polish\" border=0> - 12
-        766</td><td class=\"stat\"><img src=\"images/flags/it.gif\" width=\"18\" height=\"12\"
-        alt=\"italian\" title=\"italian\" border=0> - 7 224</td><td class=\"stat\"><img
+        13 349</td></tr>\n<tr><td class=\"stat\"><img src=\"images/flags/pl.gif\"
+        width=\"18\" height=\"12\" alt=\"polish\" title=\"polish\" border=0> - 13
+        083</td><td class=\"stat\"><img src=\"images/flags/it.gif\" width=\"18\" height=\"12\"
+        alt=\"italian\" title=\"italian\" border=0> - 7 631</td><td class=\"stat\"><img
         src=\"images/flags/bg.gif\" width=\"18\" height=\"12\" alt=\"bulgarian\" title=\"bulgarian\"
-        border=0> - 5 701</td></tr>\n<tr><td class=\"stat\"><img src=\"images/flags/nl.gif\"
-        width=\"18\" height=\"12\" alt=\"dutch \" title=\"dutch \" border=0> - 5 234</td><td
+        border=0> - 5 919</td></tr>\n<tr><td class=\"stat\"><img src=\"images/flags/nl.gif\"
+        width=\"18\" height=\"12\" alt=\"dutch \" title=\"dutch \" border=0> - 5 542</td><td
         class=\"stat\"><img src=\"images/flags/tr.gif\" width=\"18\" height=\"12\"
-        alt=\"turkish\" title=\"turkish\" border=0> - 5 113</td><td class=\"stat\"><img
+        alt=\"turkish\" title=\"turkish\" border=0> - 5 386</td><td class=\"stat\"><img
         src=\"images/flags/de.gif\" width=\"18\" height=\"12\" alt=\"german\" title=\"german\"
-        border=0> - 3 754</td></tr>\n<tr><td class=\"stat\"><img src=\"images/flags/ar.gif\"
-        width=\"18\" height=\"12\" alt=\"arabic\" title=\"arabic\" border=0> - 2 196</td><td
+        border=0> - 4 223</td></tr>\n<tr><td class=\"stat\"><img src=\"images/flags/ar.gif\"
+        width=\"18\" height=\"12\" alt=\"arabic\" title=\"arabic\" border=0> - 2 584</td><td
         class=\"stat\"><img src=\"images/flags/ua.gif\" width=\"18\" height=\"12\"
-        alt=\"ukrainian\" title=\"ukrainian\" border=0> - 1 114</td><td class=\"stat\"><img
+        alt=\"ukrainian\" title=\"ukrainian\" border=0> - 1 361</td><td class=\"stat\"><img
         src=\"images/flags/cz.gif\" width=\"18\" height=\"12\" alt=\"czech\" title=\"czech\"
-        border=0> - 685</td></tr>\n<tr></tr></table></p><p style=\"margin-top:0.5em\"><b>Downloads:</b></p>\n<table
+        border=0> - 948</td></tr>\n<tr><td class=\"stat\"><img src=\"images/flags/ko.gif\"
+        width=\"18\" height=\"12\" alt=\"korean\" title=\"korean\" border=0> - 921</td><td
+        class=\"stat\"><img src=\"images/flags/sv.gif\" width=\"18\" height=\"12\"
+        alt=\"swedish\" title=\"swedish\" border=0> - 612</td><td class=\"stat\"><img
+        src=\"images/flags/fi.gif\" width=\"18\" height=\"12\" alt=\"finnish\" title=\"finnish\"
+        border=0> - 494</td></tr>\n<tr><td class=\"stat\"><img src=\"images/flags/cn.gif\"
+        width=\"18\" height=\"12\" alt=\"chinese\" title=\"chinese\" border=0> - 431</td><td
+        class=\"stat\"><img src=\"images/flags/da.gif\" width=\"18\" height=\"12\"
+        alt=\"danish\" title=\"danish\" border=0> - 407</td><td class=\"stat\"><img
+        src=\"images/flags/jp.gif\" width=\"18\" height=\"12\" alt=\"japanese\" title=\"japanese\"
+        border=0> - 390</td></tr>\n<tr></tr></table></p><p style=\"margin-top:0.5em\"><b>Downloads:</b></p>\n<table
         cellspacing=0 cellpadding=0 width=90% style=\"margin-top:0.5em\"><td class=\"stat\"><img
         src=\"images/flags/en.gif\" width=\"18\" height=\"12\" alt=\"english\" title=\"english\"
-        border=0> - 186.9 mil</td><td class=\"stat\"><img src=\"images/flags/fr.gif\"
-        width=\"18\" height=\"12\" alt=\"french\" title=\"french\" border=0> - 118.6
+        border=0> - 198.6 mil</td><td class=\"stat\"><img src=\"images/flags/fr.gif\"
+        width=\"18\" height=\"12\" alt=\"french\" title=\"french\" border=0> - 122.9
         mil</td><td class=\"stat\"><img src=\"images/flags/gr.gif\" width=\"18\" height=\"12\"
-        alt=\"greek\" title=\"greek\" border=0> - 55.57 mil</td></tr><tr><td class=\"stat\"><img
+        alt=\"greek\" title=\"greek\" border=0> - 59.41 mil</td></tr><tr><td class=\"stat\"><img
         src=\"images/flags/ru.gif\" width=\"18\" height=\"12\" alt=\"russian\" title=\"russian\"
-        border=0> - 19.07 mil</td><td class=\"stat\"><img src=\"images/flags/br.gif\"
+        border=0> - 20.73 mil</td><td class=\"stat\"><img src=\"images/flags/br.gif\"
         width=\"18\" height=\"12\" alt=\"portuguese(br)\" title=\"portuguese(br)\"
-        border=0> - 17.56 mil</td><td class=\"stat\"><img src=\"images/flags/es.gif\"
-        width=\"18\" height=\"12\" alt=\"spanish\" title=\"spanish\" border=0> - 15.09
-        mil</td></tr><tr><td class=\"stat\"><img src=\"images/flags/pt.gif\" width=\"18\"
-        height=\"12\" alt=\"portuguese\" title=\"portuguese\" border=0> - 14.09 mil</td><td
-        class=\"stat\"><img src=\"images/flags/hu.gif\" width=\"18\" height=\"12\"
-        alt=\"hungarian\" title=\"hungarian\" border=0> - 13.67 mil</td><td class=\"stat\"><img
+        border=0> - 19.4 mil</td><td class=\"stat\"><img src=\"images/flags/pt.gif\"
+        width=\"18\" height=\"12\" alt=\"portuguese\" title=\"portuguese\" border=0>
+        - 17.29 mil</td></tr><tr><td class=\"stat\"><img src=\"images/flags/es.gif\"
+        width=\"18\" height=\"12\" alt=\"spanish\" title=\"spanish\" border=0> - 16.83
+        mil</td><td class=\"stat\"><img src=\"images/flags/hu.gif\" width=\"18\" height=\"12\"
+        alt=\"hungarian\" title=\"hungarian\" border=0> - 15.78 mil</td><td class=\"stat\"><img
         src=\"images/flags/pl.gif\" width=\"18\" height=\"12\" alt=\"polish\" title=\"polish\"
-        border=0> - 9.13 mil</td></tr><tr><td class=\"stat\"><img src=\"images/flags/it.gif\"
-        width=\"18\" height=\"12\" alt=\"italian\" title=\"italian\" border=0> - 7.95
-        mil</td><td class=\"stat\"><img src=\"images/flags/ro.gif\" width=\"18\" height=\"12\"
-        alt=\"romanian\" title=\"romanian\" border=0> - 7.71 mil</td><td class=\"stat\"><img
-        src=\"images/flags/bg.gif\" width=\"18\" height=\"12\" alt=\"bulgarian\" title=\"bulgarian\"
-        border=0> - 5.13 mil</td></tr><tr><td class=\"stat\"><img src=\"images/flags/nl.gif\"
-        width=\"18\" height=\"12\" alt=\"dutch \" title=\"dutch \" border=0> - 4.98
-        mil</td><td class=\"stat\"><img src=\"images/flags/tr.gif\" width=\"18\" height=\"12\"
-        alt=\"turkish\" title=\"turkish\" border=0> - 4.8 mil</td><td class=\"stat\"><img
-        src=\"images/flags/de.gif\" width=\"18\" height=\"12\" alt=\"german\" title=\"german\"
-        border=0> - 4.75 mil</td></tr><tr><td class=\"stat\"><img src=\"images/flags/ua.gif\"
-        width=\"18\" height=\"12\" alt=\"ukrainian\" title=\"ukrainian\" border=0>
-        - 4.54 mil</td><td class=\"stat\"><img src=\"images/flags/ar.gif\" width=\"18\"
-        height=\"12\" alt=\"arabic\" title=\"arabic\" border=0> - 2.06 mil</td><td
-        class=\"stat\"><img src=\"images/flags/cz.gif\" width=\"18\" height=\"12\"
-        alt=\"czech\" title=\"czech\" border=0> - 1.37 mil</td></tr><tr></tr></table></p>\n
-        \        </div><center><!--LiveInternet counter--><script type=\"text/javascript\"><!--\ndocument.write(\"<img
-        \ style='border:0' src='https://counter.yadro.ru/hit?t14.5;r\"+\nescape(document.referrer)+((typeof(screen)==\"undefined\")?\"\":\n\";s\"+screen.width+\"*\"+screen.height+\"*\"+(screen.colorDepth?\nscreen.colorDepth:screen.pixelDepth))+\";u\"+escape(document.URL)+\n\";h\"+escape(document.title.substring(0,80))+\";\"+Math.random()+\n\"'
+        border=0> - 10.47 mil</td></tr><tr><td class=\"stat\"><img src=\"images/flags/ro.gif\"
+        width=\"18\" height=\"12\" alt=\"romanian\" title=\"romanian\" border=0> -
+        9.15 mil</td><td class=\"stat\"><img src=\"images/flags/it.gif\" width=\"18\"
+        height=\"12\" alt=\"italian\" title=\"italian\" border=0> - 8.72 mil</td><td
+        class=\"stat\"><img src=\"images/flags/bg.gif\" width=\"18\" height=\"12\"
+        alt=\"bulgarian\" title=\"bulgarian\" border=0> - 5.75 mil</td></tr><tr><td
+        class=\"stat\"><img src=\"images/flags/nl.gif\" width=\"18\" height=\"12\"
+        alt=\"dutch \" title=\"dutch \" border=0> - 5.56 mil</td><td class=\"stat\"><img
+        src=\"images/flags/tr.gif\" width=\"18\" height=\"12\" alt=\"turkish\" title=\"turkish\"
+        border=0> - 5.35 mil</td><td class=\"stat\"><img src=\"images/flags/de.gif\"
+        width=\"18\" height=\"12\" alt=\"german\" title=\"german\" border=0> - 5.15
+        mil</td></tr><tr><td class=\"stat\"><img src=\"images/flags/ua.gif\" width=\"18\"
+        height=\"12\" alt=\"ukrainian\" title=\"ukrainian\" border=0> - 4.67 mil</td><td
+        class=\"stat\"><img src=\"images/flags/ar.gif\" width=\"18\" height=\"12\"
+        alt=\"arabic\" title=\"arabic\" border=0> - 2.32 mil</td><td class=\"stat\"><img
+        src=\"images/flags/cz.gif\" width=\"18\" height=\"12\" alt=\"czech\" title=\"czech\"
+        border=0> - 1.44 mil</td></tr><tr><td class=\"stat\"><img src=\"images/flags/jp.gif\"
+        width=\"18\" height=\"12\" alt=\"japanese\" title=\"japanese\" border=0> -
+        1.18 mil</td><td class=\"stat\"><img src=\"images/flags/ko.gif\" width=\"18\"
+        height=\"12\" alt=\"korean\" title=\"korean\" border=0> - 630079</td><td class=\"stat\"><img
+        src=\"images/flags/sv.gif\" width=\"18\" height=\"12\" alt=\"swedish\" title=\"swedish\"
+        border=0> - 462689</td></tr><tr><td class=\"stat\"><img src=\"images/flags/cn.gif\"
+        width=\"18\" height=\"12\" alt=\"chinese\" title=\"chinese\" border=0> - 403064</td><td
+        class=\"stat\"><img src=\"images/flags/fi.gif\" width=\"18\" height=\"12\"
+        alt=\"finnish\" title=\"finnish\" border=0> - 187215</td><td class=\"stat\"><img
+        src=\"images/flags/da.gif\" width=\"18\" height=\"12\" alt=\"danish\" title=\"danish\"
+        border=0> - 43821</td></tr><tr></tr></table></p>\n         </div><center><!--LiveInternet
+        counter--><script type=\"text/javascript\"><!--\ndocument.write(\"<img  style='border:0'
+        src='https://counter.yadro.ru/hit?t14.5;r\"+\nescape(document.referrer)+((typeof(screen)==\"undefined\")?\"\":\n\";s\"+screen.width+\"*\"+screen.height+\"*\"+(screen.colorDepth?\nscreen.colorDepth:screen.pixelDepth))+\";u\"+escape(document.URL)+\n\";h\"+escape(document.title.substring(0,80))+\";\"+Math.random()+\n\"'
         alt='' title='' \"+\n\"border=0 width=88 height=31>\")//--></script><!--/LiveInternet-->\n</center></div>\n<div
         class=\"footer\"><div style=\"font-size:10px; line-height:10px; color:#C0C0C0;
-        height:10px; overflow:hidden \"><a href=\"https://mark-twain.ru/sochineniya/po-ekvatoru2\">Citroen
-        C4 Hybrid system\n</a></div>&copy; Copyright 2025 TVsubtitles.net.<br /> Page
-        generation 0.007 seconds.\n      </div>\n   </div>\n\t</body>\n\t</html>\n"
+        height:10px; overflow:hidden \"><a href=\"https://www.nissaguide.com/_nversa/rab_system_limitations-149.html\">RAB
+        system limitations\n</a></div>&copy; Copyright 2026 TVsubtitles.net.<br />
+        Page generation 0.078 seconds.\n      </div>\n   </div>\n\t</body>\n\t</html>\n"
     headers:
       Cache-Control:
       - no-cache
-      Connection:
-      - Keep-Alive
       Content-Type:
       - text/html; charset=utf-8
       Date:
-      - Thu, 13 Feb 2025 23:30:13 GMT
-      Keep-Alive:
-      - timeout=5, max=100
+      - Wed, 30 Dec 2026 19:03:35 GMT
       Server:
       - Apache/2.4.6 (CentOS) OpenSSL/1.0.2k-fips mod_fcgid/2.3.9 PHP/5.3.29
       Set-Cookie:
-      - visited=1; expires=Fri, 14-Feb-2025 11:30:13 GMT
+      - visited=1; expires=Thu, 31-Dec-2026 07:03:35 GMT
       Strict-Transport-Security:
       - max-age=31536000; preload
       Transfer-Encoding:

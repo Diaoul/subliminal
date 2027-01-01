@@ -577,9 +577,12 @@ def download(
         ),
     )
 
-    # exit if no video collected
+    # exit if no video collected; ignored videos already have subtitles, so
+    # there was nothing to do and that is not a failure
     if not videos:
-        return
+        if ignored_videos and not errored_paths:
+            return
+        raise click.exceptions.Exit(1)
 
     # exit if no providers are used
     if len(use_providers) == 0:
@@ -590,7 +593,7 @@ def download(
             elif 'ALL' in obj['provider_lists']['ignore']:
                 config_ignore = list(obj['provider_lists']['ignore'])
                 click.echo(f'All ignored from configuration: `ignore_provider={config_ignore}`')
-        return
+        raise click.exceptions.Exit(1)
 
     # download best subtitles
     downloaded_subtitles = list_subtitles(
@@ -669,6 +672,11 @@ def download(
 
     if verbose == 0:
         click.echo(f'Downloaded {plural(total_subtitles, "subtitle")}')
+
+    # Scripts need to tell "downloaded something" from "found nothing":
+    # both used to exit with status 0 (see #1049).
+    if total_subtitles == 0:
+        raise click.exceptions.Exit(1)
 
 
 def scan_video_path(

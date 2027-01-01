@@ -44,7 +44,7 @@ def test_cli_download_guessing_error(cli_runner: CliRunner) -> None:
         # Need --verbose for the message to appear
         result = cli_runner.run(subliminal_cli, ['download', '-l', 'en', '--verbose', '-p', 'podnapisi', video_name])
 
-        assert result.exit_code == 0
+        assert result.exit_code == 1
         assert 'Insufficient data to process the guess' in result.out
 
 
@@ -135,7 +135,7 @@ def test_cli_download_no_provider(cli_runner: CliRunner) -> None:
             ['download', '-vv', '-l', 'en', '-p', 'podnapisi', '-P', 'podnapisi', video_name],
         )
 
-        assert result.exit_code == 0
+        assert result.exit_code == 1
         assert 'No provider was selected to download subtitles.' in result.out
 
 
@@ -162,7 +162,7 @@ def test_cli_download_failed_providers(
             ['download', '-l', 'en', '-p', 'podnapisi', '-p', 'tvsubtitles', video_name],
         )
 
-        assert result.exit_code == 0
+        assert result.exit_code == 1
         assert 'These providers had an error and found no subtitles: podnapisi, tvsubtitles.' in result.out
 
 
@@ -243,7 +243,7 @@ def test_cli_download_use_absolute_path(
             ['download', '-l', 'en', '--use-absolute-path', use_absolute_path, '-v', '-p', 'podnapisi', video_name],
         )
 
-        assert result.exit_code == 0
+        assert result.exit_code == 1  # nothing downloaded in any mode
         if use_absolute_path == 'never':
             assert 'Insufficient data to process the guess' in result.out
             assert '0 video collected / 0 video ignored / 1 error' in result.out
@@ -597,7 +597,7 @@ def test_cli_download_name_sed(cli_runner: CliRunner, monkeypatch: pytest.Monkey
             ],
         )
 
-        assert result.exit_code == 0
+        assert result.exit_code == 1  # no subtitle downloaded for this name
         assert ('YP-1R-01x05-720p.mkv', 'My Little Pony S01E05.mkv') in captured
 
 
@@ -622,7 +622,7 @@ def test_cli_download_name_static(cli_runner: CliRunner, monkeypatch: pytest.Mon
             ['download', '-l', 'en', '-p', 'podnapisi', '--name', static_name, 'badly-named-video.mkv'],
         )
 
-        assert result.exit_code == 0
+        assert result.exit_code == 1  # no subtitle downloaded for this name
         # the same static name is passed to every file
         assert ('badly-named-video.mkv', static_name) in captured
 
@@ -654,7 +654,7 @@ def test_cli_download_name_ampersand(cli_runner: CliRunner, monkeypatch: pytest.
             ],
         )
 
-        assert result.exit_code == 0
+        assert result.exit_code == 1  # no subtitle downloaded for this name
         # the literal ampersand in the title is preserved
         assert ('Garterbelt_-_07_xyz.mkv', 'Panty & Stocking S01E07.mkv') in captured
 
@@ -726,7 +726,7 @@ def test_cli_download_multiple_name(cli_runner: CliRunner, monkeypatch: pytest.M
             ],
         )
 
-        assert result.exit_code == 0
+        assert result.exit_code == 1  # no subtitle downloaded
         assert ('YP-1R-01x05-720p.mkv', 'My Little Pony S01E05.mkv') in captured
         assert ('Garterbelt_-_07_xyz.mkv', 'Panty & Stocking S01E07.mkv') in captured
 
